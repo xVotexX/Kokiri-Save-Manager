@@ -69,8 +69,7 @@ slot_01/…
 
 Emulators keep the saves in their own profile. Most of the time, that is `%APPDATA%\Emulator` on Windows, and the  `$XDG_DATA_HOME`, `$XDG_CONFIG_HOME` & `$XDG_CACHE_HOME` directories on Linux and macOS. Without XDG overrides, these should be `~/.local/share/emulator`, `~/.config/emulator` and `~/.cache/emulator`. 
 
-An existing portable `user/` directory will always take priority and is not imported or changed by the wizard.
-
+An existing portable `user/` directory always takes priority.
 ### Recompiles
 
 Recompiles usually keep their saves next to the program, e.g. in a `user/save/…` folder inside the installation directory.
