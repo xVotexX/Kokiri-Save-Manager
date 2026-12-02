@@ -1,0 +1,102 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+        x:Class="Kokiri_Save_Manager.Views.DeleteBackupsWindow"
+        x:DataType="vm:DeleteBackupsViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="Delete backups"
+        Width="680" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <!-- Part of the danger zone: red header, red-tinted content, the same section style as the settings -->
+    <Window.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Foreground" Value="{DynamicResource KkError}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.sectionline">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource KkErrorBorder}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="10,0" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource KkDangerHeaderBackground}" Padding="24,16">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Width="40" Height="40" CornerRadius="12" Background="#26FFFFFF" Margin="0,0,14,0">
+                    <PathIcon Data="{StaticResource IconTrash}" Width="20" Height="20" Foreground="White" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Delete backups" Classes="h2" Foreground="White" />
+                    <TextBlock Text="Cannot be undone. You will always be asked to confirm twice." Foreground="White" Opacity="0.85" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Background="{DynamicResource KkErrorSoft}" Padding="24,18,24,20">
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14" Margin="0,0,8,0" Foreground="{DynamicResource KkError}" />
+                    <TextBlock Grid.Column="1" Text="DANGER ZONE" Classes="section" />
+                    <Border Grid.Column="2" Classes="sectionline" />
+                    <TextBlock Grid.Column="3" Text="{Binding BackupSummary}" Classes="small secondary" VerticalAlignment="Center" />
+                </Grid>
+                <TextBlock Text="{Binding BackupRoot}" Classes="small muted" TextTrimming="PathSegmentEllipsis" Margin="0,-6,0,0" />
+
+                <TextBlock Text="There are no backups." Classes="secondary" IsVisible="{Binding !HasBackups}" />
+                <Border Classes="inset danger" IsVisible="{Binding HasBackups}">
+                    <!-- 8 rows of 32 px + 8 px padding -->
+                    <ScrollViewer MaxHeight="264">
+                        <ItemsControl ItemsSource="{Binding Backups}" Margin="4">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:BackupEntryViewModel">
+                                    <CheckBox IsChecked="{Binding IsChecked}" Margin="6,0" MinHeight="32"
+                                              HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                        <ToolTip.Tip>
+                                            <ToolTip Classes="path">
+                                                <TextBlock Text="{Binding Path}" />
+                                            </ToolTip>
+                                        </ToolTip.Tip>
+                                        <Grid ColumnDefinitions="Auto,Auto,*">
+                                            <TextBlock Text="{Binding InstanceName}" FontWeight="Medium" VerticalAlignment="Center" />
+                                            <Border Grid.Column="1" Classes="chip warn" Margin="6,0,0,0" IsVisible="{Binding IsOrphan}"
+                                                    ToolTip.Tip="This instance was removed from the list">
+                                                <TextBlock Text="removed" />
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Text="{Binding InlineDetails}" Classes="small muted"
+                                                       Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- No footer: "Back" sits in the same row as the delete buttons -->
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+                    <Button Classes="dangerous" Command="{Binding DeleteSelectedBackupsCommand}" ToolTip.Tip="Delete the checked backups">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconTrash}" />
+                            <TextBlock Text="{Binding DeleteSelectedText}" />
+                        </StackPanel>
+                    </Button>
+                    <Border Grid.Column="1" Width="1" Height="24" Background="{DynamicResource KkErrorBorder}" Margin="12,0" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Classes="dangerous" Command="{Binding DeleteAllBackupsCommand}" ToolTip.Tip="Delete every backup of every instance">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconTrash}" />
+                            <TextBlock Text="Delete all backups" />
+                        </StackPanel>
+                    </Button>
+                    <ProgressBar Grid.Column="3" IsIndeterminate="True" IsVisible="{Binding IsDeleting}" Width="120" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <Button Grid.Column="5" Classes="soft" Content="Back" Command="{Binding CloseCommand}" IsCancel="True"
+                            ToolTip.Tip="Back to the settings" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </DockPanel>
+</Window>

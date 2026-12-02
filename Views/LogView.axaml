@@ -1,0 +1,163 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+             x:Class="Kokiri_Save_Manager.Views.LogView"
+             x:DataType="vm:LogViewModel"
+             Width="780" Height="400">
+
+    <!-- Console of the session log: monospace, coloured levels; dark or light with the theme (Kk Console colours).
+         Debug lines are hidden unless "Debug" is switched on (the log file always contains them). -->
+    <UserControl.Styles>
+        <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource KkMono}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.time">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleDim}" />
+        </Style>
+        <Style Selector="TextBlock.level">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleInfo}" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.level.ok">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleOk}" />
+        </Style>
+        <Style Selector="TextBlock.level.warn">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleWarn}" />
+        </Style>
+        <Style Selector="TextBlock.level.error">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleError}" />
+        </Style>
+        <Style Selector="TextBlock.category">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleCategory}" />
+        </Style>
+        <Style Selector="SelectableTextBlock.message">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleText}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="SelectableTextBlock.message.warn">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleWarnText}" />
+        </Style>
+        <!-- after the level / category colours, so debug lines stay dim -->
+        <Style Selector="TextBlock.level.debug, TextBlock.category.debug">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleDim}" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <Style Selector="SelectableTextBlock.message.debug">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleMuted}" />
+        </Style>
+        <Style Selector="SelectableTextBlock.message.error">
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleErrorText}" />
+        </Style>
+        <!-- Small buttons on the dark console -->
+        <Style Selector="Button.console">
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.console /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkConsoleButton}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkConsoleButtonBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleText}" />
+        </Style>
+        <Style Selector="Button.console:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkConsoleButtonHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleTitle}" />
+        </Style>
+        <!-- On/off switch in the console header ("Debug"): lit up while on -->
+        <Style Selector="ToggleButton.console">
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="ToggleButton.console /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkConsoleButton}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkConsoleButtonBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleText}" />
+        </Style>
+        <Style Selector="ToggleButton.console:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkConsoleButtonHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleTitle}" />
+        </Style>
+        <Style Selector="ToggleButton.console:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkConsoleButtonHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkConsoleOk}" />
+            <Setter Property="Foreground" Value="{DynamicResource KkConsoleTitle}" />
+        </Style>
+        <Style Selector="ToggleButton.console PathIcon">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+        </Style>
+        <Style Selector="Button.console PathIcon">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Header -->
+        <Border BorderBrush="{DynamicResource KkConsoleDivider}" BorderThickness="0,0,0,1" Padding="14,10,10,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Classes="mono" Text="&gt;_" FontWeight="Bold" Foreground="{DynamicResource KkConsoleOk}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="Session log" FontWeight="SemiBold" Foreground="{DynamicResource KkConsoleTitle}" />
+                    <TextBlock Text="{Binding CountText}" FontSize="12" Foreground="{DynamicResource KkConsoleMuted}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                    <ToggleButton Classes="console" IsChecked="{Binding ShowDebug}" ToolTip.Tip="{Binding DebugToggleTip}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconBug}" />
+                            <TextBlock Text="Debug" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <Button x:Name="CopyButton" Classes="console" ToolTip.Tip="Copy the whole session log">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconCopy}" />
+                            <TextBlock Text="Copy" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="console" Command="{Binding OpenFolderCommand}" IsVisible="{Binding HasLogFolder}"
+                            ToolTip.Tip="Open the folder with the log files">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconFolder}" />
+                            <TextBlock Text="Log folder" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Lines -->
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" Padding="8,6,8,8">
+            <Grid>
+                <TextBlock Classes="mono" Text="Nothing logged yet." Foreground="{DynamicResource KkConsoleDim}" Margin="6,4"
+                           IsVisible="{Binding IsEmpty}" />
+                <ItemsControl ItemsSource="{Binding Entries}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LogEntryViewModel">
+                            <Grid ColumnDefinitions="Auto,48,Auto,*" Margin="6,1">
+                                <TextBlock Classes="mono time" Text="{Binding Time}" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="1" Classes="mono level" Classes.ok="{Binding IsSuccess}"
+                                           Classes.warn="{Binding IsWarning}" Classes.error="{Binding IsError}"
+                                           Classes.debug="{Binding IsDebug}" Text="{Binding Level}" />
+                                <TextBlock Grid.Column="2" Classes="mono category" Classes.debug="{Binding IsDebug}"
+                                           Text="{Binding Category}" Margin="0,0,8,0" />
+                                <SelectableTextBlock Grid.Column="3" Classes="mono message" Classes.warn="{Binding IsWarning}"
+                                                     Classes.error="{Binding IsError}" Classes.debug="{Binding IsDebug}"
+                                                     Text="{Binding DisplayMessage}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Where the log is stored -->
+        <Border Grid.Row="2" BorderBrush="{DynamicResource KkConsoleDivider}" BorderThickness="0,1,0,0" Padding="14,6">
+            <TextBlock Classes="mono" Text="{Binding FileText}" FontSize="11" Foreground="{DynamicResource KkConsoleDim}"
+                       TextTrimming="PathSegmentEllipsis" />
+        </Border>
+    </Grid>
+</UserControl>

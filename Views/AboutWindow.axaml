@@ -1,0 +1,216 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+        x:Class="Kokiri_Save_Manager.Views.AboutWindow"
+        x:DataType="vm:AboutViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="About"
+        Width="500" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <!-- About (version badge in the main window): update status, changelog, credits, version details -->
+    <Window.Styles>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="{DynamicResource KkTextMuted}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,0,16,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Foreground" Value="{DynamicResource KkAccent}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <!-- "•" lists: the bullet in its own column, so wrapped lines stay indented -->
+        <Style Selector="TextBlock.bullet">
+            <Setter Property="Text" Value="•" />
+            <Setter Property="Margin" Value="2,0,8,0" />
+            <Setter Property="Foreground" Value="{DynamicResource KkAccent}" />
+        </Style>
+        <Style Selector="Border.updatepanel">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource KkSurfaceAlt}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkBorder}" />
+        </Style>
+        <Style Selector="Border.updatepanel.ok">
+            <Setter Property="Background" Value="{DynamicResource KkAccentSoft}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkAccent}" />
+        </Style>
+        <Style Selector="Border.updatepanel.available">
+            <Setter Property="Background" Value="{DynamicResource KkWarningSoft}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkWarning}" />
+        </Style>
+        <Style Selector="Border.updatepanel.failed">
+            <Setter Property="Background" Value="{DynamicResource KkErrorSoft}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkError}" />
+        </Style>
+        <Style Selector="Border.updatepanel PathIcon.status">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- Header: the app symbol, name and version -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource KkHeaderBackground}" Padding="24,16">
+            <Grid ColumnDefinitions="Auto,*">
+                <!-- no tile behind the symbol; a soft shadow keeps it visible on the green header -->
+                <Image Source="/Assets/app-icon.png" Width="48" Height="48" Margin="0,0,14,0"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" Effect="drop-shadow(0 1 6 #73000000)" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Kokiri Save Manager" Classes="h2" Foreground="White" />
+                    <TextBlock Text="{Binding VersionText}" Foreground="White" Opacity="0.8" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource KkSurface}" BorderBrush="{DynamicResource KkBorder}"
+                BorderThickness="0,1,0,0" Padding="24,12">
+            <Button Classes="soft" Content="Close" Command="{Binding CloseCommand}" IsCancel="True" IsDefault="True"
+                    HorizontalAlignment="Right" />
+        </Border>
+
+        <StackPanel Margin="24,18,24,22" Spacing="16">
+            <!-- Update status -->
+            <Border Classes="updatepanel" Classes.ok="{Binding IsUpToDate}" Classes.available="{Binding IsUpdateAvailable}"
+                    Classes.failed="{Binding IsFailed}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Panel VerticalAlignment="Center">
+                        <PathIcon Classes="status" Data="{StaticResource IconCheck}" Foreground="{DynamicResource KkAccent}" IsVisible="{Binding IsUpToDate}" />
+                        <PathIcon Classes="status" Data="{StaticResource IconUpload}" Foreground="{DynamicResource KkWarning}" IsVisible="{Binding IsUpdateAvailable}" />
+                        <PathIcon Classes="status" Data="{StaticResource IconError}" Foreground="{DynamicResource KkError}" IsVisible="{Binding IsFailed}" />
+                        <PathIcon Classes="status" Data="{StaticResource IconInfo}" Foreground="{DynamicResource KkTextMuted}" IsVisible="{Binding IsNeutral}" />
+                    </Panel>
+                    <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding StatusDetail}" Classes="small secondary" TextWrapping="Wrap" />
+                        <!-- a new version: the download below the text, so the title keeps its full width -->
+                        <Button x:Name="DownloadButton" Classes="primary" Padding="10,5" Margin="0,8,0,0" IsVisible="{Binding HasDownload}"
+                                ToolTip.Tip="Open the release page with the download">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{StaticResource IconBackup}" />
+                                <TextBlock Text="Download" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <Button Classes="soft" Padding="10,5" Command="{Binding CheckForUpdatesCommand}"
+                                ToolTip.Tip="Look for a new version">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{StaticResource IconRefresh}" />
+                                <TextBlock Text="Check for updates" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Changelog: one drop-down, inside it a drop-down per version with its release notes -->
+            <StackPanel Spacing="6">
+                <ToggleButton Classes="expander" IsChecked="{Binding IsChangelogOpen}" HorizontalAlignment="Left" Margin="-8,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Classes="chevron" Data="{StaticResource IconChevron}" />
+                        <TextBlock Text="Changelog" FontWeight="SemiBold" />
+                    </StackPanel>
+                </ToggleButton>
+                <Border Classes="inset" Padding="10,8" IsVisible="{Binding IsChangelogOpen}">
+                    <Panel>
+                        <TextBlock Text="{Binding ChangelogHint}" Classes="small secondary" TextWrapping="Wrap" Margin="4,2"
+                                   IsVisible="{Binding !HasReleases}" />
+                        <ScrollViewer MaxHeight="260" IsVisible="{Binding HasReleases}">
+                            <ItemsControl ItemsSource="{Binding Releases}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ReleaseViewModel">
+                                        <StackPanel Spacing="2" Margin="0,0,0,4">
+                                            <ToggleButton Classes="expander" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Stretch"
+                                                          HorizontalContentAlignment="Stretch">
+                                                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                                    <PathIcon Classes="chevron" Data="{StaticResource IconChevron}" Margin="0,0,8,0" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding VersionText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                        <Border Classes="chip" IsVisible="{Binding IsCurrent}">
+                                                            <TextBlock Text="installed" />
+                                                        </Border>
+                                                        <Border Classes="chip muted" IsVisible="{Binding IsPrerelease}">
+                                                            <TextBlock Text="beta" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Title}" Classes="small secondary" IsVisible="{Binding HasTitle}"
+                                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="3" Text="{Binding DateText}" Classes="small muted" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </ToggleButton>
+                                            <!-- the release notes: headings, bullet points, paragraphs -->
+                                            <ItemsControl ItemsSource="{Binding NoteLines}" Margin="30,0,8,6" IsVisible="{Binding IsExpanded}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:NoteLine">
+                                                        <Panel>
+                                                            <TextBlock Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,1"
+                                                                       IsVisible="{Binding IsHeading}" />
+                                                            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding IsBullet}">
+                                                                <TextBlock Classes="bullet small" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding Text}" Classes="small" TextWrapping="Wrap" />
+                                                            </Grid>
+                                                            <TextBlock Text="{Binding Text}" Classes="small" TextWrapping="Wrap" IsVisible="{Binding IsParagraph}" />
+                                                            <Border Height="6" IsVisible="{Binding IsGap}" />
+                                                        </Panel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Panel>
+                </Border>
+            </StackPanel>
+
+            <!-- Credits, one per line -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="CREDITS" Classes="section" />
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="3">
+                    <TextBlock Classes="bullet" />
+                    <TextBlock Grid.Column="1" Classes="small secondary" TextWrapping="Wrap" Text="Avalonia UI (MIT license)" />
+                    <TextBlock Grid.Row="1" Classes="bullet" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="small secondary" TextWrapping="Wrap" Text=".NET Community Toolkit (MIT license)" />
+                    <TextBlock Grid.Row="2" Classes="bullet" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="small secondary" TextWrapping="Wrap"
+                               Text="Save format research: OOT-SW2SE by Traiver (MIT license)" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Notes: openly about AI help, and the trademark notice -->
+            <StackPanel Spacing="6">
+                <TextBlock Classes="small muted" TextWrapping="Wrap">
+                    <Run Text="Developed with AI:" />
+                    <LineBreak />
+                    <Run Text="Much of the code was written with Claude Code by Anthropic." />
+                </TextBlock>
+                <TextBlock Classes="small muted" TextWrapping="Wrap"
+                           Text="A fan-made tool, not affiliated with or endorsed by Nintendo. The Legend of Zelda and Ocarina of Time are trademarks of Nintendo." />
+            </StackPanel>
+
+            <!-- Version details -->
+            <Border Classes="inset" Padding="14,10">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                    <TextBlock Text="Version" Classes="label" />
+                    <TextBlock Grid.Column="1" Text="{Binding Version}" Classes="value" FontFamily="{StaticResource KkMono}" />
+                    <TextBlock Grid.Row="1" Text="System" Classes="label" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SystemText}" Classes="value" />
+                    <TextBlock Grid.Row="2" Text="Runtime" Classes="label" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RuntimeText}" Classes="value" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </DockPanel>
+</Window>

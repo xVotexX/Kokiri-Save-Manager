@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+             xmlns:controls="using:Kokiri_Save_Manager.Views.Controls"
+             x:Class="Kokiri_Save_Manager.Views.SlotItemView"
+             x:DataType="vm:SlotItemViewModel">
+
+    <!-- Compact slot card (transfer window): small preview + the same facts as the tile. -->
+    <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Width="144" Height="81" CornerRadius="8" ClipToBounds="True" Background="{DynamicResource KkSurfaceHover}">
+            <!-- Clicking the screenshot opens the original image -->
+            <Panel x:Name="Shot" Classes.shot="{Binding HasThumbnail}" Background="Transparent"
+                   ToolTip.Tip="Open the original screenshot" ToolTip.ServiceEnabled="{Binding HasThumbnail}">
+                <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                <PathIcon Data="{StaticResource IconImage}" Width="22" Height="22" Foreground="{DynamicResource KkTextMuted}"
+                          IsVisible="{Binding !HasThumbnail}" />
+                <Border Classes="chip overlay zoomhint" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="4"
+                        Padding="5,2" IsVisible="{Binding HasThumbnail}">
+                    <PathIcon Data="{StaticResource IconZoom}" />
+                </Border>
+                <Border Classes="chip fairy" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Padding="5,1"
+                        IsVisible="{Binding IsNewest}" ToolTip.Tip="The game continues with this slot: it was saved most recently.">
+                    <PathIcon Data="{StaticResource IconSparkle}" />
+                </Border>
+            </Panel>
+        </Border>
+
+        <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="4" VerticalAlignment="Center">
+            <WrapPanel ItemSpacing="6" LineSpacing="4">
+                <TextBlock Text="{Binding Id}" FontWeight="SemiBold" VerticalAlignment="Center"
+                           FontFamily="{StaticResource KkMono}" />
+                <Border Classes="chip muted" IsVisible="{Binding IsAutoSave}">
+                    <TextBlock Text="Autosave" />
+                </Border>
+            </WrapPanel>
+            <TextBlock Text="{Binding LocationText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                       IsVisible="{Binding HasInfo}" />
+            <!-- Hearts on their own line, below them child/adult · rupees · Gold Skulltulas (like the tiles) -->
+            <controls:HeartsMeter Hearts="{Binding HeartsValue}" MaxHearts="{Binding MaxHeartsValue}" HeartSize="11"
+                                  IsVisible="{Binding HasHearts}" HorizontalAlignment="Left"
+                                  Fill="{DynamicResource KkHeart}" Empty="{DynamicResource KkHeartEmpty}"
+                                  Outline="{DynamicResource KkHeartOutline}" ToolTip.Tip="{Binding HeartsText}" />
+            <WrapPanel ItemSpacing="10" LineSpacing="4" IsVisible="{Binding HasInfo}">
+                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
+                            IsVisible="{Binding HasEra}" ToolTip.Tip="{Binding EraTooltip}">
+                    <Panel Width="11" Height="13">
+                        <Image Source="{StaticResource ImgChild}" Height="10" VerticalAlignment="Bottom" IsVisible="{Binding IsChild}" />
+                        <Image Source="{StaticResource ImgAdult}" Height="13" VerticalAlignment="Bottom" IsVisible="{Binding IsAdult}" />
+                    </Panel>
+                    <TextBlock Text="{Binding EraText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
+                            IsVisible="{Binding HasRupees}" ToolTip.Tip="{Binding RupeesTooltip}">
+                    <Image Source="{StaticResource ImgRupee}" Width="8" Height="12" />
+                    <TextBlock Text="{Binding RupeesText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center"
+                            IsVisible="{Binding HasSkulltulas}" ToolTip.Tip="{Binding SkulltulasTooltip}">
+                    <Image Source="{StaticResource ImgSkulltula}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding SkulltulasText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+            </WrapPanel>
+            <TextBlock Text="{Binding SavedTimeText}" Classes="small secondary" IsVisible="{Binding HasInfo}"
+                       ToolTip.Tip="{Binding SavedTimeTooltip}" HorizontalAlignment="Left" />
+            <TextBlock Text="{Binding ProblemText}" FontSize="12" Classes="warning" TextWrapping="Wrap"
+                       IsVisible="{Binding HasProblem}" />
+        </StackPanel>
+
+        <!-- Spiritual stones and medallions -->
+        <controls:QuestStatus Grid.Column="2" Stones="{Binding Stones}" Medallions="{Binding Medallions}" Scale="0.9"
+                              VerticalAlignment="Center" Margin="10,0,2,0"
+                              IsVisible="{Binding HasQuestStatus}" ToolTip.Tip="{Binding QuestText}"
+                              Empty="{DynamicResource KkStoneEmpty}" Frame="{DynamicResource KkBorderStrong}" />
+    </Grid>
+</UserControl>

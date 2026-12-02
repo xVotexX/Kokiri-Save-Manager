@@ -1,0 +1,5 @@
+root = true
+
+# One line ending for every text file, so Visual Studio never asks about inconsistent line endings.
+[*]
+end_of_line = crlf

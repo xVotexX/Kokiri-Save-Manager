@@ -1,0 +1,172 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+        xmlns:views="using:Kokiri_Save_Manager.Views"
+        x:Class="Kokiri_Save_Manager.Views.RestoreWindow"
+        x:DataType="vm:RestoreViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="Load from backup"
+        Width="1100" Height="820" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource KkHeaderBackground}" Padding="24,16">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Width="40" Height="40" CornerRadius="12" Background="#26FFFFFF" Margin="0,0,14,0">
+                    <PathIcon Data="{StaticResource IconRestore}" Width="20" Height="20" Foreground="White" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Load from backup" Classes="h2" Foreground="White" />
+                    <TextBlock Text="Load a whole backup or single slots – backups of other instances work too" Foreground="White" Opacity="0.8" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource KkSurface}" BorderBrush="{DynamicResource KkBorder}"
+                BorderThickness="0,1,0,0" Padding="20,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <ProgressBar IsIndeterminate="True" Width="120" IsVisible="{Binding IsBusy}" />
+                    <TextBlock Text="{Binding StatusText}" Classes="secondary" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="soft" Content="Close" Command="{Binding CloseCommand}" IsCancel="True" />
+                    <Button Classes="primary" Command="{Binding RunCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconRestore}" />
+                            <TextBlock Text="Load" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DockPanel Margin="20,16,20,12" IsEnabled="{Binding !IsBusy}">
+            <!-- Backup ➜ instance -->
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,120,*">
+                <Border Classes="card" Padding="16,12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="BACKUP" Classes="section" />
+                        <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedBackup}" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="420">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:BackupChoice">
+                                    <StackPanel Spacing="1" Margin="0,2">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding InstanceName}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Classes="chip" IsVisible="{Binding HasTag}">
+                                                <TextBlock Text="{Binding Tag}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding CreatedText}" Classes="secondary" VerticalAlignment="Center" />
+                                            <Border Classes="chip muted" IsVisible="{Binding HasBadge}">
+                                                <TextBlock Text="{Binding Badge}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Details}" Classes="small muted" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="{Binding SourceSummary}" Classes="small muted" Classes.warning="{Binding IsBackupDamaged}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <Grid Grid.Column="1" RowDefinitions="*,Auto,*">
+                    <Border Grid.Row="1" Width="48" Height="48" CornerRadius="24" Background="{DynamicResource KkAccent}"
+                            BoxShadow="0 0 16 2 #405DB862" HorizontalAlignment="Center">
+                        <PathIcon Data="{StaticResource IconArrowRight}" Width="22" Height="22" Foreground="{DynamicResource KkAccentText}" />
+                    </Border>
+                </Grid>
+                <Border Grid.Column="2" Classes="card" Padding="16,12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="LOAD INTO" Classes="section" />
+                        <!-- Fixed: the instance the window was opened for -->
+                        <Border Classes="inset" Padding="12,0" MinHeight="44">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Target.Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <Border Classes="chip" IsVisible="{Binding Target.TagLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <TextBlock Text="{Binding Target.TagLabel}" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding TargetSummary}" Classes="small muted" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Options -->
+            <Border DockPanel.Dock="Top" Classes="inset" Padding="14,8" Margin="0,12,0,0">
+                <WrapPanel ItemSpacing="24" LineSpacing="4" VerticalAlignment="Center">
+                    <CheckBox IsChecked="{Binding BackupFirst}" Content="{Binding BackupFirstLabel}" />
+                    <CheckBox IsChecked="{Binding RemoveMissingSlots}" Content="Remove slots the backup doesn't have"
+                              ToolTip.Tip="Deletes every slot of the instance whose number has no slot in the backup, so the instance ends up with exactly the backup's slots." />
+                    <CheckBox IsChecked="{Binding IncludeGlobalFiles}" Content="Also load account.sav and option.sav"
+                              ToolTip.Tip="Game-wide settings such as the voice language. They are not part of a slot; leave this off to keep the current settings." />
+                </WrapPanel>
+            </Border>
+
+            <!-- Messages -->
+            <ScrollViewer DockPanel.Dock="Bottom" MaxHeight="150" Margin="0,10,0,0">
+                <StackPanel Spacing="6">
+                    <Border Classes="callout error" IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource IconError}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ErrorText}" TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="callout warning" IsVisible="{Binding WarningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource IconWarning}" />
+                            <TextBlock Grid.Column="1" Text="{Binding WarningText}" TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="callout info" IsVisible="{Binding InfoText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource IconInfo}" />
+                            <TextBlock Grid.Column="1" Text="{Binding InfoText}" TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Slots -->
+            <Border Classes="card" Margin="0,12,0,0">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto" Margin="16,12,14,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <PathIcon Data="{StaticResource IconSlots}" Width="13" Height="13" Foreground="{DynamicResource KkAccent}" />
+                            <TextBlock Text="{Binding SlotsHeader}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" IsChecked="{Binding AllSelected}" Content="Select all" IsEnabled="{Binding HasBoth}"
+                                  ToolTip.Tip="Check every slot of the backup" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="1" Text="Choose a backup to compare its slots." Classes="secondary"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,24"
+                               IsVisible="{Binding !HasBoth}" />
+
+                    <ScrollViewer Grid.Row="1" IsVisible="{Binding HasBoth}" Padding="14,0,14,14">
+                        <StackPanel Spacing="10">
+                            <Border Classes="divider" />
+                            <Grid ColumnDefinitions="*,120,*">
+                                <TextBlock Text="BACKUP SLOTS – check to load" Classes="section" />
+                                <TextBlock Grid.Column="2" Text="{Binding TargetColumnTitle}" Classes="section" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                            <TextBlock Text="Neither the backup nor the instance has any slots." Classes="secondary" IsVisible="{Binding HasNoSlots}" />
+
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TransferSlotRowViewModel">
+                                        <views:SlotCompareRowView />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </DockPanel>
+    </DockPanel>
+</Window>

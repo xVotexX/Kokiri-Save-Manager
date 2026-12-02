@@ -1,0 +1,338 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+        xmlns:views="using:Kokiri_Save_Manager.Views"
+        xmlns:controls="using:Kokiri_Save_Manager.Views.Controls"
+        x:Class="Kokiri_Save_Manager.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/app-icon.ico"
+        Width="1000" Height="748" MinWidth="1000" MinHeight="744"
+        WindowStartupLocation="CenterScreen"
+        Title="Kokiri Save Manager">
+
+    <DockPanel>
+        <!-- ===== Header: forest at day (light theme) or night (dark theme) – or a plain, lower band (setting) ===== -->
+        <Grid DockPanel.Dock="Top" Height="{Binding Display.HeaderHeight}" ClipToBounds="True">
+            <controls:ForestHeader IsVisible="{Binding Display.ShowHeaderScenery}" />
+            <Border Background="{DynamicResource KkHeaderPlainBackground}" IsVisible="{Binding !Display.ShowHeaderScenery}"
+                    BorderBrush="{DynamicResource KkBorder}" BorderThickness="0,0,0,1" />
+
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="24,18,24,0" VerticalAlignment="Top">
+                <Image Source="/Assets/app-icon.png" Width="62" Height="62" Margin="0,0,16,0"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="Kokiri Save Manager" Classes="h1" Foreground="{DynamicResource KkHeaderText}" />
+                        <!-- the version badge opens the About window -->
+                        <Button Classes="version" Classes.update="{Binding IsUpdateAvailable}" VerticalAlignment="Center" Margin="0,3,0,0"
+                                Command="{Binding ShowAboutCommand}" ToolTip.Tip="{Binding VersionTooltip}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon Data="{StaticResource IconUpdate}" IsVisible="{Binding IsUpdateAvailable}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding VersionText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="Back up and move your Ocarina of Time Remake saves between emulators and recomps"
+                               Foreground="{DynamicResource KkHeaderSubText}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="onheader icon" Command="{Binding CycleThemeCommand}" VerticalAlignment="Center">
+                    <Grid>
+                        <PathIcon Data="{StaticResource IconHalfMoon}" IsVisible="{Binding IsThemeSystem}" />
+                        <PathIcon Data="{StaticResource IconMoon}" IsVisible="{Binding IsThemeDark}" />
+                        <PathIcon Data="{StaticResource IconSun}" IsVisible="{Binding IsThemeLight}" />
+                    </Grid>
+                </Button>
+            </Grid>
+        </Grid>
+
+        <!-- ===== Status bar ===== -->
+        <Border x:Name="StatusBar" DockPanel.Dock="Bottom" Background="{DynamicResource KkSurface}" BorderBrush="{DynamicResource KkBorder}"
+                BorderThickness="0,1,0,0" Padding="20,8">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Panel Margin="0,0,8,0" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconInfo}" Width="13" Height="13"
+                              Foreground="{DynamicResource KkAccent}" IsVisible="{Binding !StatusIsWarning}" />
+                    <PathIcon Data="{StaticResource IconWarning}" Width="13" Height="13"
+                              Foreground="{DynamicResource KkWarning}" IsVisible="{Binding StatusIsWarning}" />
+                </Panel>
+                <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="small secondary"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <!-- automatic backup check at start: how many backups are done -->
+                    <ProgressBar Width="160" Minimum="0" Maximum="{Binding BackupCheckTotal}" Value="{Binding BackupCheckDone}"
+                                 IsVisible="{Binding IsCheckingBackups}" ToolTip.Tip="Checking the backups against their checksums" />
+                    <ProgressBar IsIndeterminate="True" Width="160" IsVisible="{Binding IsBusy}" />
+                </StackPanel>
+                <!-- Session log: a live console in a popup (the status text on the left is its short form) -->
+                <Button x:Name="LogButton" Grid.Column="3" Classes="logtag" Margin="12,0,0,0"
+                        ToolTip.Tip="Show the log of this session">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Classes="logdot" Classes.error="{Binding LogPanel.UnseenIsError}" Width="7" Height="7"
+                                 VerticalAlignment="Center" IsVisible="{Binding LogPanel.HasUnseenProblems}" />
+                        <TextBlock Text="LOG" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="TopEdgeAlignedRight" FlyoutPresenterClasses="log">
+                            <views:LogView x:Name="LogConsole" />
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ===== Command bar ===== -->
+        <Border DockPanel.Dock="Top" Classes="card" Margin="20,16,20,4" Padding="10,8">
+            <Grid ColumnDefinitions="*,Auto">
+                <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+                    <Button Classes="primary" Command="{Binding AddInstanceCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconPlus}" />
+                            <TextBlock Text="Add instance" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="soft" Command="{Binding OpenTransferCommand}"
+                            ToolTip.Tip="Copy slots from one instance to another">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconTransfer}" />
+                            <TextBlock Text="Transfer" />
+                        </StackPanel>
+                    </Button>
+                    <Border Width="1" Height="24" Background="{DynamicResource KkBorder}" Margin="4,0" />
+                    <Button Classes="soft" Command="{Binding BackupCheckedCommand}"
+                            ToolTip.Tip="Back up the checked slots. Checking an instance checks all of its visible slots.">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconBackup}" />
+                            <TextBlock Text="{Binding BackupCheckedText}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="soft" Command="{Binding BackupAllCommand}" ToolTip.Tip="Back up every slot of every instance">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconArchive}" />
+                            <TextBlock Text="{Binding BackupAllText}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="soft danger" Command="{Binding RemoveCheckedInstancesCommand}"
+                            ToolTip.Tip="Remove the fully checked instances from the list. No files are deleted.">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconTrash}" />
+                            <TextBlock Text="Remove" />
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button Classes="ghost icon" Command="{Binding SelectAllCommand}" ToolTip.Tip="Select all instances">
+                        <PathIcon Data="{StaticResource IconCheckAll}" />
+                    </Button>
+                    <Button Classes="ghost icon" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="Clear the selection">
+                        <PathIcon Data="{StaticResource IconClear}" />
+                    </Button>
+                    <Border Width="1" Height="24" Background="{DynamicResource KkBorder}" Margin="6,0" />
+                    <Button Classes="ghost icon" Command="{Binding RefreshCommand}" ToolTip.Tip="Read all saves again">
+                        <PathIcon Data="{StaticResource IconRefresh}" />
+                    </Button>
+                    <Button Classes="ghost icon" Command="{Binding OpenBackupRootCommand}" ToolTip.Tip="Open the backup folder">
+                        <PathIcon Data="{StaticResource IconArchive}" />
+                    </Button>
+                    <Button Classes="ghost icon" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="Settings">
+                        <PathIcon Data="{StaticResource IconSettings}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== Filter & sort (slots) ===== -->
+        <!-- Bottom margin = gap above the scrolling instance list, so cards never touch the edge -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="22,10,22,12" IsVisible="{Binding HasInstances}">
+            <WrapPanel ItemSpacing="6" LineSpacing="6" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,4,0">
+                    <PathIcon Data="{StaticResource IconFilter}" Width="12" Height="12" Foreground="{DynamicResource KkTextSecondary}" />
+                    <TextBlock Text="SHOW" Classes="section" VerticalAlignment="Center" />
+                </StackPanel>
+                <ToggleButton Classes="filter" IsChecked="{Binding View.ShowAutosaves}" ToolTip.Tip="Show or hide autosaves">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconCheck}" IsVisible="{Binding View.ShowAutosaves}" />
+                        <TextBlock Text="Autosaves" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="filter" IsChecked="{Binding View.ShowManualSaves}" ToolTip.Tip="Show or hide manual saves">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconCheck}" IsVisible="{Binding View.ShowManualSaves}" />
+                        <TextBlock Text="Manual saves" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="filter" IsChecked="{Binding View.ShowChild}" ToolTip.Tip="Show or hide saves of child Link">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconCheck}" IsVisible="{Binding View.ShowChild}" />
+                        <TextBlock Text="Child" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton Classes="filter" IsChecked="{Binding View.ShowAdult}" ToolTip.Tip="Show or hide saves of adult Link">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconCheck}" IsVisible="{Binding View.ShowAdult}" />
+                        <TextBlock Text="Adult" />
+                    </StackPanel>
+                </ToggleButton>
+                <Button Classes="ghost" Padding="8,4" FontSize="12" Command="{Binding View.ResetFilterCommand}"
+                        IsVisible="{Binding View.IsFiltered}" Content="Show all" ToolTip.Tip="Reset the filter" />
+            </WrapPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconSort}" Width="12" Height="12" Foreground="{DynamicResource KkTextSecondary}" />
+                <TextBlock Text="SORT SLOTS" Classes="section" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding View.SortChoices}" SelectedItem="{Binding View.Sort}" MinWidth="150" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ===== Instances ===== -->
+        <Grid>
+            <ScrollViewer IsVisible="{Binding HasInstances}">
+                <ItemsControl ItemsSource="{Binding Instances}" Margin="20,0,20,6">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InstanceItemViewModel">
+                            <Border Classes="card" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" MinHeight="2" Height="2"
+                                                 Margin="14,0" VerticalAlignment="Top" />
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="14,14,12,8">
+                                        <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                  ToolTip.Tip="Select all visible slots of this instance. Fully selected instances can be removed." />
+                                        <Border Grid.Column="1" Classes="avatar" Margin="0,0,14,0" VerticalAlignment="Center"
+                                                ToolTip.ServiceEnabled="{Binding HasExePath}">
+                                            <ToolTip.Tip>
+                                                <ToolTip Classes="path">
+                                                    <TextBlock Text="{Binding ExePath}" />
+                                                </ToolTip>
+                                            </ToolTip.Tip>
+                                            <Grid>
+                                                <Image Source="{Binding ExeIcon}" IsVisible="{Binding HasExeIcon}" Width="30" Height="30"
+                                                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <PathIcon Data="{StaticResource IconController}" IsVisible="{Binding !HasExeIcon}" />
+                                            </Grid>
+                                        </Border>
+
+                                        <StackPanel Grid.Column="2" Spacing="5" VerticalAlignment="Center">
+                                            <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                                <TextBlock Text="{Binding Name}" Classes="h2" VerticalAlignment="Center" />
+                                                <Border Classes="chip">
+                                                    <TextBlock Text="{Binding TagLabel}" />
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="{Binding SavesPath}" Classes="small muted" TextTrimming="PathSegmentEllipsis" />
+                                            <WrapPanel ItemSpacing="6" LineSpacing="4">
+                                                <Border Classes="chip muted" IsVisible="{Binding !HasProblem}">
+                                                    <TextBlock Text="{Binding SlotCountText}" />
+                                                </Border>
+                                                <Border Classes="chip warn" IsVisible="{Binding HasProblem}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <PathIcon Data="{StaticResource IconWarning}" />
+                                                        <TextBlock Text="{Binding ProblemText}" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Classes="chip muted" IsVisible="{Binding HasLastSaved}" ToolTip.Tip="{Binding LastSavedTooltip}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <PathIcon Data="{StaticResource IconClock}" />
+                                                        <TextBlock Text="{Binding LastSavedText}" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Classes="chip" Classes.muted="{Binding !HasBackup}" ToolTip.Tip="{Binding LastBackupTooltip}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <PathIcon Data="{StaticResource IconArchive}" />
+                                                        <TextBlock Text="{Binding LastBackupText}" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Classes="chip warn" IsVisible="{Binding HasDamagedBackups}"
+                                                        ToolTip.Tip="A backup no longer matches its checksums (the files changed after the backup). Create a new backup – details are in the log.">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <PathIcon Data="{StaticResource IconWarning}" />
+                                                        <TextBlock Text="{Binding DamagedBackupText}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </WrapPanel>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top" Margin="8,0,0,0">
+                                            <Button Classes="ghost icon play" Command="{Binding LaunchCommand}" IsVisible="{Binding HasExePath}"
+                                                    ToolTip.Tip="Start application">
+                                                <!-- A triangle's visual centre lies left of its box: nudge it right so it looks centered -->
+                                                <PathIcon Data="{StaticResource IconPlay}" Margin="3,0,0,0" />
+                                            </Button>
+                                            <Button Classes="ghost icon" Command="{Binding BackupCommand}" ToolTip.Tip="Back up all slots of this instance">
+                                                <PathIcon Data="{StaticResource IconBackup}" />
+                                            </Button>
+                                            <Button Classes="ghost icon" Command="{Binding LoadFromBackupCommand}" ToolTip.Tip="Load from backup">
+                                                <PathIcon Data="{StaticResource IconUpload}" />
+                                            </Button>
+                                            <Button Classes="ghost icon" Command="{Binding TransferFromCommand}" ToolTip.Tip="Transfer slots from this instance">
+                                                <PathIcon Data="{StaticResource IconTransfer}" />
+                                            </Button>
+                                            <Button Classes="ghost icon" Command="{Binding OpenSaveFolderCommand}" ToolTip.Tip="Open the save folder">
+                                                <PathIcon Data="{StaticResource IconFolder}" />
+                                            </Button>
+                                            <Button Classes="ghost icon" Command="{Binding OpenBackupsCommand}" ToolTip.Tip="Open the backups of this instance">
+                                                <PathIcon Data="{StaticResource IconArchive}" />
+                                            </Button>
+                                            <Button Classes="ghost icon" Command="{Binding EditCommand}" ToolTip.Tip="Edit instance">
+                                                <PathIcon Data="{StaticResource IconEdit}" />
+                                            </Button>
+                                            <Button Classes="ghost icon danger" Command="{Binding RemoveCommand}"
+                                                    ToolTip.Tip="Remove from the list (no files are deleted)">
+                                                <PathIcon Data="{StaticResource IconTrash}" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Border Classes="divider" Margin="14,0" />
+                                    <ToggleButton Classes="expander" IsChecked="{Binding IsExpanded}" Margin="6,4"
+                                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <PathIcon Classes="chevron" Data="{StaticResource IconChevron}" />
+                                            <TextBlock Text="{Binding ExpandText}" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </ToggleButton>
+
+                                    <StackPanel IsVisible="{Binding IsExpanded}" Margin="14,2,14,14">
+                                        <TextBlock Text="No slots yet. Start the game and save to create one." Classes="secondary"
+                                                   IsVisible="{Binding !HasSlots}" Margin="4,0,0,4" />
+                                        <TextBlock Text="All slots of this instance are hidden by the filter." Classes="secondary"
+                                                   IsVisible="{Binding AllSlotsHidden}" Margin="4,0,0,4" />
+                                        <ItemsControl ItemsSource="{Binding VisibleSlots}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel ItemSpacing="12" LineSpacing="12" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:SlotItemViewModel">
+                                                    <views:SlotTileView />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- ===== Empty state ===== -->
+            <Border Classes="card" IsVisible="{Binding !HasInstances}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Padding="40,32" MaxWidth="520">
+                <StackPanel Spacing="10">
+                    <Image Source="/Assets/app-icon.png" Width="88" Height="88" HorizontalAlignment="Center"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <TextBlock Text="The forest is still quiet" Classes="h2" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    <TextBlock Text="Add an instance by choosing the folder of an emulator or recomp. Its save slots will show up here."
+                               Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />
+                    <Button Classes="primary" Command="{Binding AddInstanceCommand}" HorizontalAlignment="Center" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconPlus}" />
+                            <TextBlock Text="Add your first instance" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,351 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+        xmlns:models="using:Kokiri_Save_Manager.Core.Models"
+        x:Class="Kokiri_Save_Manager.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="Settings"
+        Width="920" SizeToContent="Height" MaxHeight="900" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <!-- Clear levels: section titles in the accent colour with a line, setting titles calmer than before -->
+    <Window.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="Foreground" Value="{DynamicResource KkAccent}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.sectionline">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource KkBorder}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+        </Style>
+        <Style Selector="TextBlock.settingtitle">
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource KkTextPrimary}" />
+        </Style>
+        <!-- Small result line below a feature (check mark or warning sign + text) -->
+        <Style Selector="PathIcon.result">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- Header; the folders of the manager's own files are opened from the top right -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource KkHeaderBackground}" Padding="24,16">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Width="40" Height="40" CornerRadius="12" Background="#26FFFFFF" Margin="0,0,14,0">
+                    <PathIcon Data="{StaticResource IconSettings}" Width="20" Height="20" Foreground="White" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Settings" Classes="h2" Foreground="White" />
+                    <TextBlock Text="Changes are applied when you press Save" Foreground="White" Opacity="0.8" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="dialogheader icon" Command="{Binding OpenConfigFolderCommand}" ToolTip.Tip="Open the config folder">
+                        <PathIcon Data="{StaticResource IconFolder}" />
+                    </Button>
+                    <Button Classes="dialogheader icon" Command="{Binding OpenLogFolderCommand}" IsVisible="{Binding HasLogFolder}"
+                            ToolTip.Tip="Open the log folder">
+                        <PathIcon Data="{StaticResource IconLog}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource KkSurface}" BorderBrush="{DynamicResource KkBorder}"
+                BorderThickness="0,1,0,0" Padding="24,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding HasChanges}">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource KkWarning}" VerticalAlignment="Center" />
+                    <TextBlock Text="Unsaved changes" Classes="small secondary" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="soft" Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+                    <Button Classes="primary" Command="{Binding SaveCommand}" IsDefault="True">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconCheck}" />
+                            <TextBlock Text="Save" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel Margin="24,20,24,22" Spacing="22">
+                <!-- Two columns keep the window low enough for 1080p screens -->
+                <Grid ColumnDefinitions="*,28,*">
+                    <!-- ===== Left: appearance, then transfer & restore ===== -->
+                    <StackPanel Spacing="22">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
+                                <TextBlock Text="APPEARANCE" Classes="section" />
+                                <Border Grid.Column="1" Classes="sectionline" />
+                            </Grid>
+                            <TextBlock Text="Theme" Classes="settingtitle" />
+                            <ListBox Classes="tiles" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" Margin="0,0,-10,-10">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="3" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ThemeChoice">
+                                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,9">
+                                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                                <PathIcon Data="{StaticResource IconHalfMoon}" Width="16" Height="16" Foreground="{DynamicResource KkAccent}"
+                                                          IsVisible="{Binding Mode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=System}" />
+                                                <PathIcon Data="{StaticResource IconSun}" Width="16" Height="16" Foreground="{DynamicResource KkAccent}"
+                                                          IsVisible="{Binding Mode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Light}" />
+                                                <PathIcon Data="{StaticResource IconMoon}" Width="16" Height="16" Foreground="{DynamicResource KkAccent}"
+                                                          IsVisible="{Binding Mode, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Dark}" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Label}" Classes="settingtitle" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <TextBlock Text="Date &amp; time" Classes="settingtitle" Margin="0,8,0,0" />
+                            <ListBox Classes="tiles" ItemsSource="{Binding DateFormats}" SelectedItem="{Binding SelectedDateFormat}" Margin="0,0,-10,-10">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="3" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DateChoice">
+                                        <StackPanel Margin="12,8" Spacing="1">
+                                            <TextBlock Text="{Binding Label}" Classes="settingtitle" />
+                                            <TextBlock Text="{Binding Example}" Classes="small muted" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <CheckBox IsChecked="{Binding ShowHeaderScenery}" Margin="0,8,0,0">
+                                <TextBlock Text="Show Forest Scenery" Classes="settingtitle" />
+                            </CheckBox>
+                            <CheckBox IsChecked="{Binding CompactTiles}">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="Compact Slots" Classes="settingtitle" />
+                                    <TextBlock Text="Without the large screenshot." Classes="small secondary" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox IsChecked="{Binding ShowPreviews}" IsEnabled="{Binding CompactTiles}" Margin="28,0,0,0">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="Show save screenshots" Classes="settingtitle" />
+                                    <TextBlock Text="A small screenshot in each slot." Classes="small secondary" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </CheckBox>
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
+                                <TextBlock Text="TRANSFER &amp; RESTORE" Classes="section" />
+                                <Border Grid.Column="1" Classes="sectionline" />
+                            </Grid>
+                            <CheckBox IsChecked="{Binding BlockWhileRunning}">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="Block while the target is running" Classes="settingtitle" />
+                                    <TextBlock Classes="small secondary" TextWrapping="Wrap"
+                                               Text="Transfers and restores wait until the target's program is closed." />
+                                </StackPanel>
+                            </CheckBox>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ===== Right: logs, then backups (14 + 8 = the 22 px between sections) ===== -->
+                    <StackPanel Grid.Column="2" Spacing="8">
+                        <!-- Logs: debug details are always written, only the LOG console hides them -->
+                        <StackPanel Spacing="8" Margin="0,0,0,14">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
+                                <TextBlock Text="LOGS" Classes="section" />
+                                <Border Grid.Column="1" Classes="sectionline" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Keep log files" Classes="settingtitle" />
+                                    <TextBlock Text="One file per day, including debug details." Classes="small secondary" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding LogKeeps}" SelectedItem="{Binding SelectedLogKeep}"
+                                          Width="130" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
+                            <TextBlock Text="BACKUPS" Classes="section" />
+                            <Border Grid.Column="1" Classes="sectionline" />
+                        </Grid>
+                        <CheckBox IsChecked="{Binding AutoBackupNewInstances}">
+                            <StackPanel Spacing="1">
+                                <TextBlock Text="Back up new instances automatically" Classes="settingtitle" />
+                                <TextBlock Text="Right after an instance is added, all of its saves are backed up." Classes="small secondary" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </CheckBox>
+
+                        <!-- Each feature: title and description on the left, its button on the right.
+                             Check backups: "Check now" with a drop-down part for the automatic check at start. -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                            <StackPanel Spacing="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="Check backups" Classes="settingtitle" VerticalAlignment="Center" />
+                                    <Border Classes="chip muted" VerticalAlignment="Center" ToolTip.Tip="{Binding BackupCheckChipTooltip}">
+                                        <TextBlock Text="{Binding BackupCheckChipText}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="Compares each file with its checksum." Classes="small secondary" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button Classes="soft" Command="{Binding CheckBackupsCommand}" CornerRadius="8,0,0,8"
+                                        VerticalAlignment="Stretch" ToolTip.Tip="Check all backups now">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconCheck}" />
+                                        <TextBlock Text="Check now" />
+                                    </StackPanel>
+                                </Button>
+                                <!-- Stretch: exactly as high as "Check now" next to it -->
+                                <Button Classes="soft dropdown" CornerRadius="0,8,8,0" Margin="-1,0,0,0" Padding="8,0"
+                                        VerticalAlignment="Stretch" VerticalContentAlignment="Center"
+                                        ToolTip.Tip="Automatic check at start">
+                                    <PathIcon Classes="chevron" Data="{StaticResource IconChevron}" Width="14" Height="14" />
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                            <MenuItem Classes="menuheader" IsEnabled="False">
+                                                <MenuItem.Header>
+                                                    <TextBlock Text="CHECK AUTOMATICALLY AT START" />
+                                                </MenuItem.Header>
+                                            </MenuItem>
+                                            <MenuItem Header="Off" Command="{Binding SetBackupCheckCommand}"
+                                                      CommandParameter="{x:Static models:BackupCheckMode.Off}">
+                                                <MenuItem.Icon>
+                                                    <PathIcon Data="{StaticResource IconCheck}" IsVisible="{Binding IsCheckOff}" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Newest backup of each instance" Command="{Binding SetBackupCheckCommand}"
+                                                      CommandParameter="{x:Static models:BackupCheckMode.Newest}">
+                                                <MenuItem.Icon>
+                                                    <PathIcon Data="{StaticResource IconCheck}" IsVisible="{Binding IsCheckNewest}" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="All backups" Command="{Binding SetBackupCheckCommand}"
+                                                      CommandParameter="{x:Static models:BackupCheckMode.All}">
+                                                <MenuItem.Icon>
+                                                    <PathIcon Data="{StaticResource IconCheck}" IsVisible="{Binding IsCheckAll}" />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasCheckResult}">
+                            <PathIcon Classes="result" Data="{StaticResource IconCheck}" Foreground="{DynamicResource KkAccent}" IsVisible="{Binding CheckOk}" />
+                            <PathIcon Classes="result" Data="{StaticResource IconWarning}" Foreground="{DynamicResource KkWarning}" IsVisible="{Binding CheckWarning}" />
+                            <TextBlock Text="{Binding CheckResultText}" Classes="small secondary" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                            <StackPanel Spacing="1" VerticalAlignment="Center">
+                                <TextBlock Text="Export a backup" Classes="settingtitle" />
+                                <TextBlock Text="As a ZIP on your desktop, copied to the clipboard." Classes="small secondary" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="soft" Command="{Binding ExportBackupCommand}" IsEnabled="{Binding HasBackups}"
+                                    Margin="12,0,0,0" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{StaticResource IconUpload}" />
+                                    <TextBlock Text="Export" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <!-- The backup folder always comes last; Browse above the path on the right, X left of it -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                            <StackPanel Spacing="1" VerticalAlignment="Center">
+                                <TextBlock Text="Backup folder" Classes="settingtitle" />
+                                <TextBlock Text="Leave empty to use the default folder." Classes="small secondary" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button Classes="ghost icon" Command="{Binding ResetBackupDirectoryCommand}" ToolTip.Tip="Use the default folder">
+                                    <PathIcon Data="{StaticResource IconClear}" />
+                                </Button>
+                                <Button Classes="soft" Command="{Binding BrowseBackupDirectoryCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconFolder}" />
+                                        <TextBlock Text="Browse" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <TextBox Text="{Binding BackupDirectory}" PlaceholderText="{Binding DefaultBackupDirectory}" />
+                        <Border Classes="callout error" IsVisible="{Binding BackupDirectoryError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Data="{StaticResource IconError}" />
+                                <TextBlock Grid.Column="1" Text="{Binding BackupDirectoryError}" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="callout info" IsVisible="{Binding ShowCopyHint}">
+                            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                                <PathIcon Data="{StaticResource IconInfo}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Backups stay in the old folder." TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="soft" Command="{Binding CopyBackupsCommand}"
+                                            Margin="8,0,0,0" Padding="10,4" ToolTip.Tip="Copy all existing backups into the new folder">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <PathIcon Data="{StaticResource IconCopy}" />
+                                            <TextBlock Text="Copy them over" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0"
+                                            IsVisible="{Binding HasCopyResult}">
+                                    <PathIcon Classes="result" Data="{StaticResource IconCheck}" Foreground="{DynamicResource KkAccent}" IsVisible="{Binding CopyOk}" />
+                                    <PathIcon Classes="result" Data="{StaticResource IconWarning}" Foreground="{DynamicResource KkWarning}" IsVisible="{Binding CopyWarning}" />
+                                    <TextBlock Text="{Binding CopyResultText}" Classes="small secondary" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Danger zone: one compact bar; the list of backups opens in its own window -->
+                <Border Classes="dangerzone" Padding="16,12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14" Foreground="{DynamicResource KkError}" />
+                                <TextBlock Text="DANGER ZONE" Classes="section" Foreground="{DynamicResource KkError}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding BackupSummary}" Classes="small secondary" VerticalAlignment="Center" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="Cannot be undone. You will always be asked to confirm twice." Classes="small secondary" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <Button Classes="dangerous" Command="{Binding DeleteBackupsCommand}" IsEnabled="{Binding HasBackups}"
+                                    ToolTip.Tip="Choose backups to delete, or delete all of them">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{StaticResource IconTrash}" />
+                                    <TextBlock Text="Delete backups" />
+                                </StackPanel>
+                            </Button>
+                            <!-- the backup count on the left belongs to "Delete backups" only -->
+                            <Border Width="1" Height="24" Background="{DynamicResource KkErrorBorder}" Margin="4,0" VerticalAlignment="Center" />
+                            <Button Classes="dangerous" Command="{Binding ResetAllSettingsCommand}"
+                                    ToolTip.Tip="Every setting back to its default. Instances and backups are kept">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{StaticResource IconRefresh}" />
+                                    <TextBlock Text="Reset all settings" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

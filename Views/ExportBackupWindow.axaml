@@ -1,0 +1,95 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+        x:Class="Kokiri_Save_Manager.Views.ExportBackupWindow"
+        x:DataType="vm:ExportBackupViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="Export backup"
+        Width="600" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource KkHeaderBackground}" Padding="24,16">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Width="40" Height="40" CornerRadius="12" Background="#26FFFFFF" Margin="0,0,14,0">
+                    <PathIcon Data="{StaticResource IconUpload}" Width="20" Height="20" Foreground="White" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Export backup" Classes="h2" Foreground="White" />
+                    <TextBlock Text="Pack a backup into a ZIP file on your desktop" Foreground="White" Opacity="0.8" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource KkSurface}" BorderBrush="{DynamicResource KkBorder}"
+                BorderThickness="0,1,0,0" Padding="24,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <ProgressBar IsIndeterminate="True" Width="140" HorizontalAlignment="Left" IsVisible="{Binding IsBusy}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="soft" Content="Close" Command="{Binding CloseCommand}" IsCancel="True" />
+                    <Button Classes="primary" Command="{Binding ExportCommand}" IsDefault="True">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconUpload}" />
+                            <TextBlock Text="Export to desktop" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <StackPanel Margin="24,20,24,22" Spacing="16">
+            <TextBlock Text="There are no backups yet. Create one with the backup button of an instance first."
+                       Classes="secondary" TextWrapping="Wrap" IsVisible="{Binding !HasBackups}" />
+
+            <StackPanel Spacing="16" IsVisible="{Binding HasBackups}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="INSTANCE" Classes="section" />
+                    <ComboBox ItemsSource="{Binding Instances}" SelectedItem="{Binding SelectedInstance}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ExportInstanceChoice">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <Border Classes="chip" IsVisible="{Binding HasTag}">
+                                        <TextBlock Text="{Binding Tag}" />
+                                    </Border>
+                                    <Border Classes="chip warn" IsVisible="{Binding IsRemoved}">
+                                        <TextBlock Text="removed instance" />
+                                    </Border>
+                                    <TextBlock Text="{Binding CountText}" Classes="small muted" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Spacing="8">
+                    <TextBlock Text="BACKUP" Classes="section" />
+                    <ComboBox ItemsSource="{Binding SelectedInstance.Backups}" SelectedItem="{Binding SelectedBackup}"
+                              HorizontalAlignment="Stretch" MaxDropDownHeight="360">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BackupChoice">
+                                <StackPanel Spacing="1" Margin="0,2">
+                                    <TextBlock Text="{Binding CreatedText}" FontWeight="SemiBold" ToolTip.Tip="{Binding CreatedExact}" />
+                                    <TextBlock Text="{Binding Details}" Classes="small muted" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <Border Classes="callout success" IsVisible="{Binding HasResult}" Classes.error="{Binding ResultIsError}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <PathIcon Data="{StaticResource IconCheck}" IsVisible="{Binding !ResultIsError}" />
+                        <PathIcon Data="{StaticResource IconError}" IsVisible="{Binding ResultIsError}" />
+                        <TextBlock Grid.Column="1" Text="{Binding ResultText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="2" Classes="ghost" Padding="8,4" Margin="8,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding OpenDestinationCommand}" IsVisible="{Binding !ResultIsError}"
+                                Content="Show" ToolTip.Tip="Open the desktop folder" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </DockPanel>
+</Window>

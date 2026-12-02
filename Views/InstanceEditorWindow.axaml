@@ -1,0 +1,216 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+        xmlns:models="using:Kokiri_Save_Manager.Core.Models"
+        x:Class="Kokiri_Save_Manager.Views.InstanceEditorWindow"
+        x:DataType="vm:InstanceEditorViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="{Binding Title}"
+        Width="760" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource KkHeaderBackground}" Padding="24,16">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Width="40" Height="40" CornerRadius="12" Background="#26FFFFFF" Margin="0,0,14,0">
+                    <Grid>
+                        <PathIcon Data="{StaticResource IconPlus}" Width="20" Height="20" Foreground="White" IsVisible="{Binding IsNew}" />
+                        <PathIcon Data="{StaticResource IconEdit}" Width="20" Height="20" Foreground="White" IsVisible="{Binding !IsNew}" />
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" Classes="h2" Foreground="White" />
+                    <TextBlock Text="Point the manager at a folder with Ocarina of Time Remake saves" Foreground="White" Opacity="0.8" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource KkSurface}" BorderBrush="{DynamicResource KkBorder}"
+                BorderThickness="0,1,0,0" Padding="24,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding HasChanges}">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource KkWarning}" VerticalAlignment="Center" />
+                    <TextBlock Text="Unsaved changes" Classes="small secondary" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="soft" Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
+                    <Button Classes="primary" Command="{Binding SaveCommand}" IsDefault="True">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconCheck}" />
+                            <TextBlock Text="Save" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <StackPanel Margin="24,20" Spacing="20">
+            <!-- 1 · Tag -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="1 · TAG" Classes="section" />
+                <!-- Negative margin cancels the tiles' right/bottom spacing so the row lines up with the fields. -->
+                <ListBox Classes="tiles" ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag}" Margin="0,0,-10,-10">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TagOption">
+                            <Grid ColumnDefinitions="Auto,*" Margin="12,10">
+                                <Border Classes="avatar" Width="36" Height="36" CornerRadius="10" Margin="0,0,10,0">
+                                    <Grid>
+                                        <PathIcon Data="{StaticResource IconController}" Width="18" Height="18"
+                                                  IsVisible="{Binding Tag, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:InstanceTag.Emulator}}" />
+                                        <PathIcon Data="{StaticResource IconRecompile}" Width="18" Height="18"
+                                                  IsVisible="{Binding Tag, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:InstanceTag.Recompile}}" />
+                                        <PathIcon Data="{StaticResource IconEdit}" Width="18" Height="18"
+                                                  IsVisible="{Binding Tag, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:InstanceTag.Custom}}" />
+                                    </Grid>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Description}" Classes="small muted" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBox Text="{Binding CustomTag}" IsVisible="{Binding IsCustomTag}"
+                         PlaceholderText="Your tag, e.g. Portable / Steam Deck / Test build" />
+                <Border Classes="callout error" IsVisible="{Binding TagError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <PathIcon Data="{StaticResource IconError}" />
+                        <TextBlock Grid.Column="1" Text="{Binding TagError}" TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- 2 · Name -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="2 · NAME" Classes="section" />
+                <TextBox Text="{Binding Name}" PlaceholderText="{Binding NameExample}" />
+                <Border Classes="callout error" IsVisible="{Binding NameError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <PathIcon Data="{StaticResource IconError}" />
+                        <TextBlock Grid.Column="1" Text="{Binding NameError}" TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- 3 · Saves path -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="3 · SAVES PATH" Classes="section" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Text="{Binding SavesPath}" PlaceholderText="{Binding SavesPathExample}" />
+                    <Button Grid.Column="1" Classes="soft" Command="{Binding BrowseSavesCommand}" Margin="8,0,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconFolder}" />
+                            <TextBlock Text="Browse" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <TextBlock Text="The folder that directly contains account.sav, option.sav and the slot_XX folders."
+                           Classes="small secondary" TextWrapping="Wrap" />
+                <Border Classes="callout error" IsVisible="{Binding PathError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <PathIcon Data="{StaticResource IconError}" />
+                        <TextBlock Grid.Column="1" Text="{Binding PathError}" TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+
+                <!-- What was found in the folder -->
+                <Border Classes="inset" Padding="14,12" IsVisible="{Binding HasPreview}">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource IconFolder}" Width="15" Height="15" Margin="0,0,8,0"
+                                      Foreground="{DynamicResource KkAccent}" />
+                            <StackPanel Grid.Column="1" Spacing="1">
+                                <TextBlock Text="{Binding PreviewTitle}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding PreviewFolder}" Classes="small muted" TextTrimming="PathSegmentEllipsis" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding PreviewSlots}" IsVisible="{Binding HasPreviewSlots}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SavePreviewSlot">
+                                    <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,6">
+                                        <PathIcon Data="{StaticResource IconCheck}" Width="13" Height="13" Margin="0,0,8,0"
+                                                  Foreground="{DynamicResource KkAccent}" IsVisible="{Binding IsComplete}" />
+                                        <PathIcon Data="{StaticResource IconWarning}" Width="13" Height="13" Margin="0,0,8,0"
+                                                  Foreground="{DynamicResource KkWarning}" IsVisible="{Binding !IsComplete}" />
+                                        <Border Grid.Column="1" Classes="chip muted" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Id}" FontFamily="{StaticResource KkMono}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="2" Text="{Binding Detail}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Classes.warning="{Binding !IsComplete}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <ItemsControl ItemsSource="{Binding PreviewFiles}" IsVisible="{Binding HasPreviewFiles}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Classes="chip">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <PathIcon Data="{StaticResource IconCheck}" />
+                                            <TextBlock Text="{Binding}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Classes="callout warning" IsVisible="{Binding PreviewHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <PathIcon Data="{StaticResource IconWarning}" />
+                                <TextBlock Grid.Column="1" Text="{Binding PreviewHint}" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- 4 · Exe path (optional) -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="4 · EXE PATH (OPTIONAL)" Classes="section" />
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                    <Border Classes="avatar" Width="34" Height="34" CornerRadius="9" Margin="0,0,10,0">
+                        <Grid>
+                            <Image Source="{Binding ExeIcon}" IsVisible="{Binding HasExeIcon}" Width="24" Height="24"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality" />
+                            <PathIcon Data="{StaticResource IconController}" Width="17" Height="17" IsVisible="{Binding !HasExeIcon}" />
+                        </Grid>
+                    </Border>
+                    <TextBox Grid.Column="1" Text="{Binding ExePath}" PlaceholderText="{Binding ExePathExample}" />
+                    <Button Grid.Column="2" Classes="soft" Command="{Binding BrowseExeCommand}" Margin="8,0,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconFolder}" />
+                            <TextBlock Text="Browse" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="3" Classes="ghost icon" Command="{Binding ClearExeCommand}" Margin="4,0,0,0"
+                            ToolTip.Tip="Remove the executable">
+                        <PathIcon Data="{StaticResource IconClear}" />
+                    </Button>
+                </Grid>
+                <TextBlock Text="Its icon becomes the picture of the instance, and the manager can warn you when the program is still running."
+                           Classes="small secondary" TextWrapping="Wrap" />
+                <Border Classes="callout error" IsVisible="{Binding ExeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <PathIcon Data="{StaticResource IconError}" />
+                        <TextBlock Grid.Column="1" Text="{Binding ExeError}" TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </DockPanel>
+</Window>

@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+             xmlns:views="using:Kokiri_Save_Manager.Views"
+             x:Class="Kokiri_Save_Manager.Views.SlotCompareRowView"
+             x:DataType="vm:TransferSlotRowViewModel">
+
+    <!-- One row of the transfer / load-from-backup list: source slot → what happens → target slot -->
+    <Grid ColumnDefinitions="*,120,*" Margin="0,0,0,10">
+        <!-- Source slot: a click anywhere on the card toggles it -->
+        <Border Classes="inset" Classes.selected="{Binding IsSelected}" Classes.selectable="{Binding CanSelect}"
+                Padding="10" Background="Transparent" Tapped="OnSourceTapped">
+            <Grid ColumnDefinitions="Auto,*">
+                <CheckBox IsChecked="{Binding SourceSlot.IsChecked}" IsEnabled="{Binding CanSelect}"
+                          IsVisible="{Binding SourceSlot, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          VerticalAlignment="Center" Margin="0,0,10,0" MinWidth="0" />
+                <ContentControl Grid.Column="1" Content="{Binding SourceSlot}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:SlotItemViewModel">
+                            <views:SlotItemView />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+                <TextBlock Grid.Column="1" Text="{Binding SourceEmptyText}" Classes="muted" VerticalAlignment="Center" Margin="4,0,0,0"
+                           IsVisible="{Binding SourceSlot, Converter={x:Static ObjectConverters.IsNull}}" />
+            </Grid>
+        </Border>
+
+        <!-- Direction + what happens. Equal rows keep the symbol centered; the chip is only moved below it by a
+             render transform, so it neither shifts the symbol nor gets stretched. -->
+        <Grid Grid.Column="1" RowDefinitions="*,Auto,*" IsVisible="{Binding HasAction}">
+            <Grid Grid.Row="1" Height="32">
+                <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource KkAccentSoft}"
+                        HorizontalAlignment="Center" IsVisible="{Binding !IsRemoval}">
+                    <PathIcon Data="{StaticResource IconArrowRight}" Width="16" Height="16" Foreground="{DynamicResource KkAccent}" />
+                </Border>
+                <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource KkErrorSoft}"
+                        HorizontalAlignment="Center" IsVisible="{Binding IsRemoval}">
+                    <PathIcon Data="{StaticResource IconTrash}" Width="15" Height="15" Foreground="{DynamicResource KkError}" />
+                </Border>
+                <Border Classes="chip" Classes.warn="{Binding ActionIsWarning}" Classes.danger="{Binding IsRemoval}"
+                        HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransform="translate(0px, 38px)">
+                    <TextBlock Text="{Binding ActionText}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="104" />
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Target slot (illustration only; its screenshot can be opened) -->
+        <Border Grid.Column="2" Classes="inset" Classes.affected="{Binding IsAffected}" Classes.removed="{Binding IsRemoval}" Padding="10">
+            <Grid>
+                <ContentControl Content="{Binding TargetSlot}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:SlotItemViewModel">
+                            <views:SlotItemView />
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+                <TextBlock Text="{Binding TargetEmptyText}" Classes="muted" VerticalAlignment="Center" Margin="4,0,0,0"
+                           IsVisible="{Binding TargetSlot, Converter={x:Static ObjectConverters.IsNull}}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

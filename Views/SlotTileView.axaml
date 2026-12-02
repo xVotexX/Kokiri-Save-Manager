@@ -1,0 +1,212 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+             xmlns:controls="using:Kokiri_Save_Manager.Views.Controls"
+             x:Class="Kokiri_Save_Manager.Views.SlotTileView"
+             x:DataType="vm:SlotItemViewModel">
+
+    <!-- Slot tile in the main window. Clicking the tile toggles its checkbox; the "View" tag opens the screenshot;
+         a right click opens the slot's context menu. -->
+    <Border x:Name="Tile" Classes="tile" Classes.checked="{Binding IsChecked}" Width="300"
+            ToolTip.Tip="{Binding Id, StringFormat='Folder: {0}. Click to select this slot, right-click for more.'}">
+        <Border.ContextMenu>
+            <ContextMenu>
+                <!-- the same as the "View" tag on the screenshot -->
+                <MenuItem x:Name="ViewMenuItem" IsEnabled="{Binding HasThumbnail}">
+                    <MenuItem.Header>
+                        <TextBlock Text="View screenshot" />
+                    </MenuItem.Header>
+                    <MenuItem.Icon>
+                        <PathIcon Data="{StaticResource IconZoom}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Command="{Binding BackupCommand}">
+                    <!-- a TextBlock: as plain text, the "_" of "slot_00" would be taken for an access key -->
+                    <MenuItem.Header>
+                        <TextBlock Text="{Binding BackupMenuText}" />
+                    </MenuItem.Header>
+                    <MenuItem.Icon>
+                        <PathIcon Data="{StaticResource IconBackup}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Command="{Binding OpenFolderCommand}">
+                    <MenuItem.Header>
+                        <TextBlock Text="Open slot folder" />
+                    </MenuItem.Header>
+                    <MenuItem.Icon>
+                        <PathIcon Data="{StaticResource IconFolder}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <!-- dangerous, so always last: deletes the live save (after two warnings and a backup) -->
+                <MenuItem Classes="danger" Command="{Binding ClearCommand}">
+                    <MenuItem.Header>
+                        <TextBlock Text="Clear slot" />
+                    </MenuItem.Header>
+                    <MenuItem.Icon>
+                        <PathIcon Data="{StaticResource IconTrash}" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </ContextMenu>
+        </Border.ContextMenu>
+        <StackPanel>
+            <!-- Preview image with overlays (normal cards) -->
+            <Grid Height="169" IsVisible="{Binding !Display.CompactTiles}">
+                <!-- The "View" tag appears on hover and opens the original screenshot; the image itself selects like the rest -->
+                <Panel Classes.shot="{Binding HasThumbnail}" Background="Transparent">
+                    <Border CornerRadius="10,10,0,0" ClipToBounds="True" Background="{DynamicResource KkSurfaceHover}">
+                        <Grid>
+                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6"
+                                        IsVisible="{Binding !HasThumbnail}">
+                                <PathIcon Data="{StaticResource IconImage}" Width="28" Height="28"
+                                          Foreground="{DynamicResource KkTextMuted}" />
+                                <TextBlock Text="No preview" Classes="small muted" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="ViewButton" Classes="chip overlay zoomhint viewbutton" HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom" Margin="8" IsVisible="{Binding HasThumbnail}"
+                            ToolTip.Tip="Open the original screenshot">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconZoom}" />
+                            <TextBlock Text="View" />
+                        </StackPanel>
+                    </Border>
+                </Panel>
+                <!-- darken the top edge so the badges stay readable on bright screenshots -->
+                <Border CornerRadius="10,10,0,0" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Offset="0" Color="#8C000000" />
+                            <GradientStop Offset="0.35" Color="#00000000" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <CheckBox IsChecked="{Binding IsChecked}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                          Margin="10,4,0,0" MinWidth="0" Padding="0">
+                    <!-- light outline + darkened fill: visible on any screenshot without an extra box behind it -->
+                    <CheckBox.Resources>
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#F2FFFFFF" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#FFFFFFFF" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUnchecked" Color="#4D000000" />
+                        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillUncheckedPointerOver" Color="#73000000" />
+                    </CheckBox.Resources>
+                </CheckBox>
+
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Orientation="Horizontal" Spacing="6">
+                    <Border Classes="chip fairy" IsVisible="{Binding IsNewest}"
+                            ToolTip.Tip="The game continues with this slot: it was saved most recently.">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconSparkle}" />
+                            <TextBlock Text="Newest" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="chip overlay" IsVisible="{Binding IsAutoSave}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconAuto}" />
+                            <TextBlock Text="Autosave" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Border Classes="chip overlay" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8">
+                    <TextBlock Text="{Binding Id}" FontFamily="{StaticResource KkMono}" />
+                </Border>
+            </Grid>
+
+            <!-- Compact cards: a header row instead of the large screenshot, optionally with a small preview -->
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,10,10,0" IsVisible="{Binding Display.CompactTiles}">
+                <CheckBox IsChecked="{Binding IsChecked}" MinWidth="0" Padding="0" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <WrapPanel Grid.Column="1" ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+                    <Border Classes="chip muted">
+                        <TextBlock Text="{Binding Id}" FontFamily="{StaticResource KkMono}" />
+                    </Border>
+                    <Border Classes="chip fairy" IsVisible="{Binding IsNewest}"
+                            ToolTip.Tip="The game continues with this slot: it was saved most recently.">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconSparkle}" />
+                            <TextBlock Text="Newest" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="chip muted" IsVisible="{Binding IsAutoSave}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconAuto}" />
+                            <TextBlock Text="Autosave" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+                <Panel Grid.Column="2" IsVisible="{Binding Display.ShowPreviews}">
+                    <Border x:Name="CompactThumb" Width="72" Height="40" CornerRadius="6" ClipToBounds="True" Cursor="Hand"
+                            BorderBrush="{DynamicResource KkBorder}" BorderThickness="1" Margin="8,0,0,0"
+                            IsVisible="{Binding HasThumbnail}" ToolTip.Tip="Open the original screenshot">
+                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                    </Border>
+                </Panel>
+            </Grid>
+
+            <!-- Facts. Left: location, a thin separator, hearts, then child/adult · rupees · Gold Skulltulas.
+                 Right-aligned: the quest status – beside hearts + rupees when there are only stones, beside all rows
+                 with the medallion hexagon. Bottom: save time and game build. -->
+            <StackPanel Margin="12,10,12,12" Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" IsVisible="{Binding HasInfo}">
+                    <Grid Grid.ColumnSpan="{Binding LocationColumnSpan}" ColumnDefinitions="Auto,*">
+                        <Image Source="{StaticResource ImgPin}" Width="13" Height="17" Margin="0,0,6,0" />
+                        <TextBlock Grid.Column="1" Text="{Binding LocationText}" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Grid.Row="1" Grid.ColumnSpan="{Binding LocationColumnSpan}" Classes="divider" Margin="0,7" />
+                    <controls:HeartsMeter Grid.Row="2" Hearts="{Binding HeartsValue}" MaxHearts="{Binding MaxHeartsValue}"
+                                          HeartSize="13" IsVisible="{Binding HasHearts}" HorizontalAlignment="Left"
+                                          VerticalAlignment="Center"
+                                          Fill="{DynamicResource KkHeart}" Empty="{DynamicResource KkHeartEmpty}"
+                                          Outline="{DynamicResource KkHeartOutline}" ToolTip.Tip="{Binding HeartsText}" />
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="14" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasEra}"
+                                    ToolTip.Tip="{Binding EraTooltip}" Background="Transparent">
+                            <Panel Width="13" Height="15">
+                                <Image Source="{StaticResource ImgChild}" Height="12" VerticalAlignment="Bottom" IsVisible="{Binding IsChild}" />
+                                <Image Source="{StaticResource ImgAdult}" Height="15" VerticalAlignment="Bottom" IsVisible="{Binding IsAdult}" />
+                            </Panel>
+                            <TextBlock Text="{Binding EraText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasRupees}"
+                                    ToolTip.Tip="{Binding RupeesTooltip}" Background="Transparent">
+                            <Image Source="{StaticResource ImgRupee}" Width="9" Height="14" />
+                            <TextBlock Text="{Binding RupeesText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasSkulltulas}"
+                                    ToolTip.Tip="{Binding SkulltulasTooltip}" Background="Transparent">
+                            <Image Source="{StaticResource ImgSkulltula}" Width="15" Height="15" />
+                            <TextBlock Text="{Binding SkulltulasText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                    <controls:QuestStatus Grid.Column="1" Grid.Row="{Binding QuestRow}" Grid.RowSpan="{Binding QuestRowSpan}"
+                                          Stones="{Binding Stones}" Medallions="{Binding Medallions}" Scale="1.15"
+                                          HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,0,0"
+                                          IsVisible="{Binding HasQuestStatus}" ToolTip.Tip="{Binding QuestText}"
+                                          Empty="{DynamicResource KkStoneEmpty}" Frame="{DynamicResource KkBorderStrong}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding HasInfo}">
+                    <PathIcon Data="{StaticResource IconClock}" Width="12" Height="12" Margin="0,0,5,0"
+                              Foreground="{DynamicResource KkTextMuted}" />
+                    <TextBlock Grid.Column="1" Text="{Binding SavedTimeText}" Classes="small secondary" VerticalAlignment="Center"
+                               ToolTip.Tip="{Binding SavedTimeTooltip}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding BuildText}" FontSize="11" Classes="muted"
+                                   ToolTip.Tip="Game build the save was written by (the save contains no other version number)" />
+                        <PathIcon Data="{StaticResource IconWarning}" Width="11" Height="11" Foreground="{DynamicResource KkWarning}"
+                                  IsVisible="{Binding IsUnverifiedBuild}" ToolTip.Tip="{Binding UnverifiedBuildText}" />
+                    </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasProblem}">
+                    <PathIcon Data="{StaticResource IconWarning}" Width="13" Height="13" Margin="0,1,6,0"
+                              VerticalAlignment="Top" Foreground="{DynamicResource KkWarning}" />
+                    <TextBlock Grid.Column="1" Text="{Binding ProblemText}" FontSize="12" Classes="warning" TextWrapping="Wrap" />
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

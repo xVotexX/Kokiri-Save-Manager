@@ -1,0 +1,173 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kokiri_Save_Manager.ViewModels"
+        xmlns:views="using:Kokiri_Save_Manager.Views"
+        xmlns:models="using:Kokiri_Save_Manager.Core.Models"
+        x:Class="Kokiri_Save_Manager.Views.TransferWindow"
+        x:DataType="vm:TransferViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="Transfer saves"
+        Width="1100" Height="820" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <Window.Resources>
+        <!-- Instance name with its tag next to it -->
+        <DataTemplate x:Key="InstanceTemplate" x:DataType="models:GameInstance">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                <Border Classes="chip" IsVisible="{Binding TagLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{Binding TagLabel}" />
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Header -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource KkHeaderBackground}" Padding="24,16">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Width="40" Height="40" CornerRadius="12" Background="#26FFFFFF" Margin="0,0,14,0">
+                    <PathIcon Data="{StaticResource IconTransfer}" Width="20" Height="20" Foreground="White" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Transfer saves" Classes="h2" Foreground="White" />
+                    <TextBlock Text="Copy slots from one instance into the same slots of another" Foreground="White" Opacity="0.8" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource KkSurface}" BorderBrush="{DynamicResource KkBorder}"
+                BorderThickness="0,1,0,0" Padding="20,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <ProgressBar IsIndeterminate="True" Width="120" IsVisible="{Binding IsBusy}" />
+                    <TextBlock Text="{Binding StatusText}" Classes="secondary" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="soft" Content="Close" Command="{Binding CloseCommand}" IsCancel="True" />
+                    <Button Classes="primary" Command="{Binding RunCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconTransfer}" />
+                            <TextBlock Text="Transfer" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DockPanel Margin="20,16,20,12" IsEnabled="{Binding !IsBusy}">
+            <!-- Source ➜ Target. Each list leaves out the instance chosen on the other side. -->
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,120,*">
+                <Border Classes="card" Padding="16,12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="SOURCE" Classes="section" />
+                        <ComboBox ItemsSource="{Binding SourceOptions}" SelectedItem="{Binding Source}"
+                                  ItemTemplate="{StaticResource InstanceTemplate}" HorizontalAlignment="Stretch" />
+                        <TextBlock Text="{Binding SourceSummary}" Classes="small muted" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+                <!-- Equal rows above and below keep the arrow exactly in the middle. Swap is only moved below it by a
+                     render transform, so it never changes the layout (and keeps its natural size). -->
+                <Grid Grid.Column="1" RowDefinitions="*,Auto,*">
+                    <Grid Grid.Row="1" Height="48">
+                        <Border Width="48" Height="48" CornerRadius="24" Background="{DynamicResource KkAccent}"
+                                BoxShadow="0 0 16 2 #405DB862" HorizontalAlignment="Center">
+                            <PathIcon Data="{StaticResource IconArrowRight}" Width="22" Height="22" Foreground="{DynamicResource KkAccentText}" />
+                        </Border>
+                        <Button Classes="ghost swap" Command="{Binding SwapCommand}" RenderTransform="translate(0px, 54px)"
+                                HorizontalAlignment="Center" VerticalAlignment="Top" ToolTip.Tip="Swap source and target">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon Data="{StaticResource IconTransfer}" />
+                                <TextBlock Text="Swap" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+                <Border Grid.Column="2" Classes="card" Padding="16,12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="TARGET" Classes="section" />
+                        <ComboBox ItemsSource="{Binding TargetOptions}" SelectedItem="{Binding Target}"
+                                  ItemTemplate="{StaticResource InstanceTemplate}" HorizontalAlignment="Stretch" />
+                        <TextBlock Text="{Binding TargetSummary}" Classes="small muted" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Options -->
+            <Border DockPanel.Dock="Top" Classes="inset" Padding="14,8" Margin="0,12,0,0">
+                <WrapPanel ItemSpacing="24" LineSpacing="4">
+                    <CheckBox IsChecked="{Binding BackupFirst}"
+                              Content="Back up both instances first (recommended)" />
+                    <CheckBox IsChecked="{Binding RemoveMissingSlots}"
+                              Content="Remove target slots the source doesn't have"
+                              ToolTip.Tip="Deletes every target slot whose number has no slot in the source, so the target ends up with exactly the source's slots." />
+                    <CheckBox IsChecked="{Binding IncludeGlobalFiles}"
+                              Content="Also copy account.sav and option.sav"
+                              ToolTip.Tip="Game-wide settings such as the voice language. They are not part of a slot; leave this off to keep the target's settings." />
+                </WrapPanel>
+            </Border>
+
+            <!-- Messages -->
+            <ScrollViewer DockPanel.Dock="Bottom" MaxHeight="150" Margin="0,10,0,0">
+                <StackPanel Spacing="6">
+                    <Border Classes="callout error" IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource IconError}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ErrorText}" TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="callout warning" IsVisible="{Binding WarningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource IconWarning}" />
+                            <TextBlock Grid.Column="1" Text="{Binding WarningText}" TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="callout info" IsVisible="{Binding InfoText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource IconInfo}" />
+                            <TextBlock Grid.Column="1" Text="{Binding InfoText}" TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Slots: shown directly in the panel once source and target are chosen -->
+            <Border Classes="card" Margin="0,12,0,0">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid ColumnDefinitions="*,Auto" Margin="16,12,14,8">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <PathIcon Data="{StaticResource IconSlots}" Width="13" Height="13" Foreground="{DynamicResource KkAccent}" />
+                            <TextBlock Text="{Binding SlotsHeader}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" IsChecked="{Binding AllSelected}" Content="Select all" IsEnabled="{Binding HasBoth}"
+                                  ToolTip.Tip="Check every slot of the source that can be transferred" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="1" Text="Choose a source and a target to compare their slots." Classes="secondary"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,24"
+                               IsVisible="{Binding !HasBoth}" />
+
+                    <ScrollViewer Grid.Row="1" IsVisible="{Binding HasBoth}" Padding="14,0,14,14">
+                        <StackPanel Spacing="10">
+                            <Border Classes="divider" />
+                            <Grid ColumnDefinitions="*,120,*">
+                                <TextBlock Text="SOURCE SLOTS – check to transfer" Classes="section" />
+                                <TextBlock Grid.Column="2" Text="TARGET SLOTS – replaced by the checked slot" Classes="section" />
+                            </Grid>
+                            <TextBlock Text="Neither instance has any slots yet." Classes="secondary" IsVisible="{Binding HasNoSlots}" />
+
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TransferSlotRowViewModel">
+                                        <views:SlotCompareRowView />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </DockPanel>
+    </DockPanel>
+</Window>

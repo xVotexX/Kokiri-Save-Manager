@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Kokiri_Save_Manager.Views.MessageDialog"
+        Icon="/Assets/app-icon.ico"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource KkSurface}" BorderBrush="{DynamicResource KkBorder}"
+                BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button x:Name="CancelButton" Classes="soft" IsCancel="True" />
+                <Button x:Name="ConfirmButton" Classes="primary" IsDefault="True" MinWidth="90"
+                        HorizontalContentAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="Auto,*" Margin="22,20,22,18">
+            <Border x:Name="Avatar" Classes="avatar" Margin="0,0,16,0" VerticalAlignment="Top">
+                <PathIcon x:Name="AvatarIcon" Data="{StaticResource IconInfo}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="10">
+                <TextBlock x:Name="TitleText" Classes="h2" TextWrapping="Wrap" />
+                <ScrollViewer MaxHeight="380">
+                    <SelectableTextBlock x:Name="MessageText" TextWrapping="Wrap"
+                                         Foreground="{DynamicResource KkTextSecondary}" />
+                </ScrollViewer>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>
