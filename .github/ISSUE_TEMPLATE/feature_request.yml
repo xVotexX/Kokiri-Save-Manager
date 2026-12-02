@@ -1,0 +1,42 @@
+name: Feature request
+description: An idea for a new feature or an improvement.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your idea! Please check the [existing issues](https://github.com/xVotexX/Kokiri-Save-Manager/issues) first – maybe someone suggested it already.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: Describe the situation or problem the feature would help with.
+      placeholder: I always wanted to …
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Why does it matter?
+      description: What it would change and how other users would benefit from this.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, sketches or anything else that helps.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this idea is not suggested yet.
+          required: true

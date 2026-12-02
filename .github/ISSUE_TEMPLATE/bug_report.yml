@@ -1,0 +1,92 @@
+name: Bug report
+description: Something does not work as it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please check the [existing issues](https://github.com/xVotexX/Kokiri-Save-Manager/issues) first – maybe it is already known.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A short description of the problem.
+      placeholder: When I transfer slot_02 from x to y, …
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can the problem be triggered?
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown on the version badge next to the title, e.g. v1.0.0.
+      placeholder: v1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+    validations:
+      required: true
+
+  - type: input
+    id: system-version
+    attributes:
+      label: System version
+      description: E.g. Windows 11 24H2, CachyOS, Ubuntu 24.04, macOS 15.
+    validations:
+      required: True
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file
+      description: |
+        Click **LOG** (bottom right) → **Log folder** and drag today's `ksm-YYYY-MM-DD.log` into this field.
+      placeholder: Drop the log file here.
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: If it helps, drop screenshots here.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this bug is not reported yet.
+          required: true
