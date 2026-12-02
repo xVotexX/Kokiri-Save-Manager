@@ -82,25 +82,25 @@ Recompiles usually keep their saves next to the program, e.g. in a `user/save/�
 | Linux | `~/.config/KokiriSaveManager` | `~/.local/share/KokiriSaveManager` |
 | macOS | `~/Library/Application Support/KokiriSaveManager` | `~/Library/Application Support/KokiriSaveManager` |
 
-The backup folder can be moved in the settings (existing backups can be copied over).
+The backup folder can be moved in the settings (existing backups can be copied over).\
 Log files are named `ksm-YYYY-MM-DD.log` and kept for 14 days by default.
 
 ## FAQ
 
-**Q: Does it work with the original Nintendo 64 game?**
+**Q: Does it work with the original Nintendo 64 game?**\
 A: No – only with the saves of the *Ocarina of Time* Remake for Nintendo Switch 2.
 
-**Q: Something went wrong – what should I do?**
+**Q: Something went wrong – what should I do?**\
 A: Open the **LOG** console (bottom right) and click *Log folder*. Create a new Issue and attach the log.
 
-**Q: Can I use my backups without the manager?**
+**Q: Can I use my backups without the manager?**\
 A: Yes. Every backup is a normal folder with the original save files – copy them back by hand if you ever need to.
 
 ## Credits
 
 - [Avalonia UI](https://avaloniaui.net) (MIT license)
 - [.NET Community Toolkit](https://github.com/CommunityToolkit/dotnet) (MIT license)
-- Save format research: OOT-SW2SE by Traiver (MIT license)
+- Save format research: [OOT-SW2SE by Traiver](https://github.com/Traiver/OOT-SW2SE) (MIT license)
 
 **Developed with AI:** much of the code was written with Claude Code by Anthropic.
 
