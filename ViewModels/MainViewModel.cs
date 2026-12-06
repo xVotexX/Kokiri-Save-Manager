@@ -185,6 +185,7 @@ public partial class MainViewModel : ViewModelBase, IInstanceActions
     {
         var item = new InstanceItemViewModel(instance, _inspector, _backups, this, View);
         item.SelectionChanged += OnSelectionChanged;
+        item.SavesChanged += OnSavesChanged;
         return item;
     }
 
@@ -282,6 +283,8 @@ public partial class MainViewModel : ViewModelBase, IInstanceActions
         foreach (var item in items)
         {
             item.SelectionChanged -= OnSelectionChanged;
+            item.SavesChanged -= OnSavesChanged;
+            item.StopWatching();
             Instances.Remove(item);
         }
         StatusMessage = items.Count == 1 ? $"Instance \"{items[0].Name}\" removed." : $"{items.Count} instances removed.";
@@ -333,6 +336,7 @@ public partial class MainViewModel : ViewModelBase, IInstanceActions
         {
             BlockWhenTargetRunning = _config.Config.BlockWhileRunning,
         };
+        using var writing = OwnWrites(); // the transfer writes into save folders – not a new save of the game
         await _dialogs.ShowTransferAsync(vm);
         if (vm.AnythingChanged)
             await RefreshAsync();

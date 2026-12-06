@@ -1,3 +1,6 @@
+using Avalonia.Threading;
+using Kokiri_Save_Manager.Core.IO;
+using Kokiri_Save_Manager.Core.Logging;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -224,6 +227,7 @@ public partial class InstanceItemViewModel(GameInstance instance, InstanceInspec
 
         var scan = snapshot.Scan;
         SaveDirectory = scan.SaveDirectory;
+        Watch(scan.SaveDirectory);
         ScanFailed = !scan.IsOk;
         HasProblem = !scan.IsOk || slots.Count == 0;
         ProblemText = !scan.IsOk ? scan.StatusMessage
@@ -239,6 +243,42 @@ public partial class InstanceItemViewModel(GameInstance instance, InstanceInspec
         UpdateBackupHealth();
         ApplyView();
     }
+
+    // ---- Watching the save folder: a save of the game refreshes the card by itself ----
+
+    private SaveWatcher? _watcher;
+
+    /// <summary>Raised on the UI thread when save files of this instance changed on disk (e.g. the game saved).</summary>
+    public event Action<InstanceItemViewModel>? SavesChanged;
+
+    private void Watch(string? directory)
+    {
+        if (_watcher is not null && directory is not null && PathUtil.PathsEqual(_watcher.Directory, directory))
+            return;
+        StopWatching();
+        if (directory is null || !Directory.Exists(directory))
+            return;
+        try
+        {
+            _watcher = new SaveWatcher(directory);
+            _watcher.Changed += () => Dispatcher.UIThread.Post(() => SavesChanged?.Invoke(this));
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or PlatformNotSupportedException or UnauthorizedAccessException)
+        {
+            Log.Warning("Watch", $"Changes in {directory} cannot be watched - use Refresh after saving", ex);
+        }
+    }
+
+    /// <summary>Stops watching (the instance was removed).</summary>
+    public void StopWatching()
+    {
+        _watcher?.Dispose();
+        _watcher = null;
+    }
+
+    /// <summary>The save time of every slot – compared after a change to find the slots the game has just saved.</summary>
+    public IReadOnlyDictionary<string, DateTime?> SaveTimes() =>
+        Slots.ToDictionary(s => s.Id, s => s.SavedAt, StringComparer.OrdinalIgnoreCase);
 
     private DateTime? _latestSave;
     private DateTime? _latestBackup;

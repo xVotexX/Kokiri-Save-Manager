@@ -144,6 +144,7 @@ public partial class MainViewModel
         {
             BlockWhenTargetRunning = _config.Config.BlockWhileRunning,
         };
+        using var writing = OwnWrites(); // loading a backup writes into the save folder – not a new save of the game
         await _dialogs.ShowRestoreAsync(vm);
         if (vm.AnythingChanged)
             await RefreshAsync();

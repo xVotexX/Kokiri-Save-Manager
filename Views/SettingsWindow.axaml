@@ -190,6 +190,16 @@
                             </StackPanel>
                         </CheckBox>
 
+                        <!-- When the game saves a slot, the slot is backed up (the save folders are always watched) -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                            <StackPanel Spacing="1" VerticalAlignment="Center">
+                                <TextBlock Text="Auto-Backup new saves" Classes="settingtitle" />
+                                <TextBlock Text="Backs up a slot when the game saves." Classes="small secondary" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding NewSaveBackups}" SelectedItem="{Binding SelectedNewSaveBackup}"
+                                      Width="170" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+
                         <!-- Each feature: title and description on the left, its button on the right.
                              Check backups: "Check now" with a drop-down part for the automatic check at start. -->
                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">

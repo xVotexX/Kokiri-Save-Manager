@@ -14,6 +14,12 @@ public sealed record ThemeChoice(string Mode, string Label);
 /// <summary>A date format tile: name and an example.</summary>
 public sealed record DateChoice(DateFormatMode Mode, string Label, string Example);
 
+/// <summary>Which new saves are backed up automatically.</summary>
+public sealed record NewSaveBackupChoice(NewSaveBackupMode Mode, string Label)
+{
+    public override string ToString() => Label;
+}
+
 /// <summary>How long log files are kept; 0 days = forever.</summary>
 public sealed record LogKeepChoice(int Days, string Label)
 {
@@ -44,6 +50,15 @@ public partial class SettingsViewModel : ViewModelBase
     private bool _savedCompactTiles, _savedShowPreviews, _savedAutoBackup, _savedBlockWhileRunning, _savedHeaderScenery;
     private BackupCheckMode _savedBackupCheck;
     private int _savedLogKeepDays;
+    private NewSaveBackupMode _savedNewSaveBackup;
+
+    public static IReadOnlyList<NewSaveBackupChoice> NewSaveBackupChoices { get; } =
+    [
+        new(NewSaveBackupMode.Off, "Off"),
+        new(NewSaveBackupMode.AutoSaves, "Autosaves only"),
+        new(NewSaveBackupMode.ManualSaves, "Manual saves only"),
+        new(NewSaveBackupMode.All, "All new saves"),
+    ];
 
     public static IReadOnlyList<LogKeepChoice> LogKeepChoices { get; } =
     [
@@ -85,6 +100,7 @@ public partial class SettingsViewModel : ViewModelBase
         SelectedDateFormat = DateChoices[0];
         SelectedBackupCheck = BackupCheckChoices[1];
         SelectedLogKeep = LogKeepChoices[1];
+        SelectedNewSaveBackup = NewSaveBackupChoices.First(n => n.Mode == NewSaveBackupMode.ManualSaves);
         BackupDirectory = "";
         TakeOverSaved();
         RefreshBackupSummary();
@@ -104,6 +120,7 @@ public partial class SettingsViewModel : ViewModelBase
         _savedHeaderScenery = c.ShowHeaderScenery;
         _savedBackupCheck = Enum.TryParse<BackupCheckMode>(c.BackupCheck, true, out var check) ? check : BackupCheckMode.All;
         _savedLogKeepDays = LogKeepChoices.Any(k => k.Days == c.LogKeepDays) ? c.LogKeepDays : Log.DefaultKeepDays;
+        _savedNewSaveBackup = Enum.TryParse<NewSaveBackupMode>(c.AutoBackupNewSaves, true, out var newSaves) ? newSaves : NewSaveBackupMode.ManualSaves;
 
         SelectedTheme = ThemeChoices.First(t => t.Mode == _savedTheme);
         BackupDirectory = _savedBackupDirectory;
@@ -115,6 +132,7 @@ public partial class SettingsViewModel : ViewModelBase
         ShowHeaderScenery = _savedHeaderScenery;
         SelectedBackupCheck = BackupCheckChoices.First(b => b.Mode == _savedBackupCheck);
         SelectedLogKeep = LogKeepChoices.First(k => k.Days == _savedLogKeepDays);
+        SelectedNewSaveBackup = NewSaveBackupChoices.First(n => n.Mode == _savedNewSaveBackup);
         OnPropertyChanged(nameof(HasChanges));
         SaveCommand.NotifyCanExecuteChanged();
     }
@@ -126,6 +144,7 @@ public partial class SettingsViewModel : ViewModelBase
     public IReadOnlyList<DateChoice> DateFormats => DateChoices;
     public IReadOnlyList<BackupCheckChoice> BackupChecks => BackupCheckChoices;
     public IReadOnlyList<LogKeepChoice> LogKeeps => LogKeepChoices;
+    public IReadOnlyList<NewSaveBackupChoice> NewSaveBackups => NewSaveBackupChoices;
     public bool HasLogFolder => Log.Directory is not null;
     public string DefaultBackupDirectory => AppPaths.DefaultBackupDirectory;
 
@@ -188,6 +207,12 @@ public partial class SettingsViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     public partial LogKeepChoice SelectedLogKeep { get; set; }
 
+    /// <summary>"Back up new saves": when the game saves a slot, the slot is backed up (all, only autosaves or only manual saves).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasChanges))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial NewSaveBackupChoice SelectedNewSaveBackup { get; set; }
+
     // The automatic check is chosen in the drop-down part of the "Check now" button; a chip shows the choice.
     public bool IsCheckOff => SelectedBackupCheck.Mode == BackupCheckMode.Off;
     public bool IsCheckNewest => SelectedBackupCheck.Mode == BackupCheckMode.Newest;
@@ -242,7 +267,7 @@ public partial class SettingsViewModel : ViewModelBase
         SelectedTheme.Mode != _savedTheme || SelectedDateFormat.Mode != _savedDateFormat || ShowHeaderScenery != _savedHeaderScenery
         || CompactTiles != _savedCompactTiles || ShowPreviews != _savedShowPreviews
         || AutoBackupNewInstances != _savedAutoBackup || BlockWhileRunning != _savedBlockWhileRunning
-        || SelectedBackupCheck.Mode != _savedBackupCheck || SelectedLogKeep.Days != _savedLogKeepDays || IsBackupDirectoryChanged;
+        || SelectedBackupCheck.Mode != _savedBackupCheck || SelectedLogKeep.Days != _savedLogKeepDays || SelectedNewSaveBackup.Mode != _savedNewSaveBackup || IsBackupDirectoryChanged;
 
     private void ValidateBackupDirectory()
     {
@@ -282,6 +307,7 @@ public partial class SettingsViewModel : ViewModelBase
         c.BackupCheck = SelectedBackupCheck.Mode.ToString();
         c.BackupDirectory = NormalizedBackupDirectory;
         c.LogKeepDays = SelectedLogKeep.Days;
+        c.AutoBackupNewSaves = SelectedNewSaveBackup.Mode.ToString();
         await _config.SaveAsync();
         Log.DeleteOldFiles(c.LogKeepDays);
         _theme.Apply(SelectedTheme.Mode);
@@ -290,7 +316,7 @@ public partial class SettingsViewModel : ViewModelBase
         Saved = true;
         Summary = "Settings saved.";
         Log.Info("Settings", $"Saved - theme {SelectedTheme.Mode}, dates {SelectedDateFormat.Mode}, header scenery {OnOff(ShowHeaderScenery)}, " +
-                             $"compact cards {OnOff(CompactTiles)} (previews {OnOff(ShowPreviews)}), auto backup of new instances {OnOff(AutoBackupNewInstances)}, " +
+                             $"compact cards {OnOff(CompactTiles)} (previews {OnOff(ShowPreviews)}), auto backup of new instances {OnOff(AutoBackupNewInstances)}, back up new saves {SelectedNewSaveBackup.Mode}, " +
                              $"block while running {OnOff(BlockWhileRunning)}, backup check {SelectedBackupCheck.Mode}, keep logs {SelectedLogKeep.Label.ToLowerInvariant()}, backup folder {c.BackupDirectory ?? "default (" + AppPaths.DefaultBackupDirectory + ")"}");
         TakeOverSaved();
         CloseRequested?.Invoke();
@@ -384,6 +410,19 @@ public partial class SettingsViewModel : ViewModelBase
         {
             IsChecking = false;
         }
+        _ = HideCheckResultLaterAsync(CheckResultText, CheckFoundProblems ? ProblemResultTime : OkResultTime);
+    }
+
+    /// <summary>How long the result of "Check now" stays visible; problems a little longer (they are in the log, too).</summary>
+    public static TimeSpan OkResultTime { get; set; } = TimeSpan.FromSeconds(4);
+    public static TimeSpan ProblemResultTime { get; set; } = TimeSpan.FromSeconds(8);
+
+    /// <summary>Removes the result line after a moment – unless a newer check replaced it meanwhile.</summary>
+    private async Task HideCheckResultLaterAsync(string shown, TimeSpan after)
+    {
+        await Task.Delay(after);
+        if (!IsChecking && CheckResultText == shown)
+            CheckResultText = "";
     }
 
     // ---- Copy backups to a new folder ----

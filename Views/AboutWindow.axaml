@@ -62,9 +62,8 @@
         <!-- Header: the app symbol, name and version -->
         <Border DockPanel.Dock="Top" Background="{DynamicResource KkHeaderBackground}" Padding="24,16">
             <Grid ColumnDefinitions="Auto,*">
-                <!-- no tile behind the symbol; a soft shadow keeps it visible on the green header -->
-                <Image Source="/Assets/app-icon.png" Width="48" Height="48" Margin="0,0,14,0"
-                       RenderOptions.BitmapInterpolationMode="HighQuality" Effect="drop-shadow(0 1 6 #73000000)" />
+                <!-- no tile behind the symbol; the soft shadow (Image.appicon) keeps it visible on the green header -->
+                <Image Classes="appicon" RenderOptions.BitmapInterpolationMode="HighQuality" Source="/Assets/app-icon.png" Width="48" Height="48" Margin="0,0,14,0" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                     <TextBlock Text="Kokiri Save Manager" Classes="h2" Foreground="White" />
                     <TextBlock Text="{Binding VersionText}" Foreground="White" Opacity="0.8" />
@@ -92,25 +91,26 @@
                     </Panel>
                     <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                         <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding StatusDetail}" Classes="small secondary" TextWrapping="Wrap" />
-                        <!-- a new version: the download below the text, so the title keeps its full width -->
-                        <Button x:Name="DownloadButton" Classes="primary" Padding="10,5" Margin="0,8,0,0" IsVisible="{Binding HasDownload}"
+                        <TextBlock Text="{Binding StatusDetail}" Classes="small secondary" TextWrapping="Wrap"
+                                   IsVisible="{Binding HasStatusDetail}" />
+                    </StackPanel>
+                    <!-- One button: "Check for updates" – or "Download" while a new version is available -->
+                    <Panel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <Button x:Name="DownloadButton" Classes="primary" Padding="10,5" IsVisible="{Binding HasDownload}"
                                 ToolTip.Tip="Open the release page with the download">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <PathIcon Data="{StaticResource IconBackup}" />
                                 <TextBlock Text="Download" />
                             </StackPanel>
                         </Button>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <Button Classes="soft" Padding="10,5" Command="{Binding CheckForUpdatesCommand}"
+                        <Button Classes="soft" Padding="10,5" Command="{Binding CheckForUpdatesCommand}" IsVisible="{Binding !HasDownload}"
                                 ToolTip.Tip="Look for a new version">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <PathIcon Data="{StaticResource IconRefresh}" />
                                 <TextBlock Text="Check for updates" />
                             </StackPanel>
                         </Button>
-                    </StackPanel>
+                    </Panel>
                 </Grid>
             </Border>
 

@@ -33,6 +33,11 @@
                     <SolidColorBrush x:Key="KkHeaderButton" Color="#26FFFFFF" />
                     <SolidColorBrush x:Key="KkHeaderButtonHover" Color="#40FFFFFF" />
                     <SolidColorBrush x:Key="KkHeaderButtonBorder" Color="#33FFFFFF" />
+                    <SolidColorBrush x:Key="KkPlainHeaderText" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="KkPlainHeaderSubText" Color="#D0E8F2E4" />
+                    <SolidColorBrush x:Key="KkPlainHeaderButton" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="KkPlainHeaderButtonHover" Color="#40FFFFFF" />
+                    <SolidColorBrush x:Key="KkPlainHeaderButtonBorder" Color="#33FFFFFF" />
                     <SolidColorBrush x:Key="KkSurface" Color="#FF15251B" />
                     <SolidColorBrush x:Key="KkSurfaceAlt" Color="#FF1A2E22" />
                     <SolidColorBrush x:Key="KkSurfaceHover" Color="#FF233D2D" />
@@ -50,8 +55,10 @@
                     <SolidColorBrush x:Key="KkGoldSoft" Color="#33F2CC5B" />
                     <SolidColorBrush x:Key="KkWood" Color="#FF9A6A44" />
                     <SolidColorBrush x:Key="KkWarning" Color="#FFF0A93E" />
-                    <!-- text on a KkWarning background (update badge) -->
-                    <SolidColorBrush x:Key="KkOnWarning" Color="#FF2A1E05" />
+                    <!-- update badge (new version): gold with dark text -->
+                    <SolidColorBrush x:Key="KkUpdate" Color="#FFF0A93E" />
+                    <SolidColorBrush x:Key="KkOnUpdate" Color="#FF2A1E05" />
+                    <SolidColorBrush x:Key="KkUpdateGlow" Color="#FFFFC447" />
                     <SolidColorBrush x:Key="KkWarningSoft" Color="#26F0A93E" />
                     <SolidColorBrush x:Key="KkError" Color="#FFEE6A6F" />
                     <SolidColorBrush x:Key="KkErrorSoft" Color="#26EE6A6F" />
@@ -93,9 +100,10 @@
                         <GradientStop Offset="0" Color="#FF2F7A43" />
                         <GradientStop Offset="1" Color="#FF1E5C33" />
                     </LinearGradientBrush>
+                    <!-- the same forest green as the dialog headers -->
                     <LinearGradientBrush x:Key="KkHeaderPlainBackground" StartPoint="0%,0%" EndPoint="100%,100%">
-                        <GradientStop Offset="0" Color="#FFE4F2DF" />
-                        <GradientStop Offset="1" Color="#FFCFE5C8" />
+                        <GradientStop Offset="0" Color="#FF2F7A43" />
+                        <GradientStop Offset="1" Color="#FF1E5C33" />
                     </LinearGradientBrush>
                     <LinearGradientBrush x:Key="KkDangerHeaderBackground" StartPoint="0%,0%" EndPoint="100%,100%">
                         <GradientStop Offset="0" Color="#FFC2414A" />
@@ -106,6 +114,12 @@
                     <SolidColorBrush x:Key="KkHeaderButton" Color="#80FFFFFF" />
                     <SolidColorBrush x:Key="KkHeaderButtonHover" Color="#B3FFFFFF" />
                     <SolidColorBrush x:Key="KkHeaderButtonBorder" Color="#3312301D" />
+                    <!-- the plain header (no scenery) is forest green like the dialog headers: light text on it -->
+                    <SolidColorBrush x:Key="KkPlainHeaderText" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="KkPlainHeaderSubText" Color="#E0F2FAEE" />
+                    <SolidColorBrush x:Key="KkPlainHeaderButton" Color="#26FFFFFF" />
+                    <SolidColorBrush x:Key="KkPlainHeaderButtonHover" Color="#40FFFFFF" />
+                    <SolidColorBrush x:Key="KkPlainHeaderButtonBorder" Color="#33FFFFFF" />
                     <SolidColorBrush x:Key="KkSurface" Color="#FFFFFEF8" />
                     <SolidColorBrush x:Key="KkSurfaceAlt" Color="#FFF7F5EC" />
                     <SolidColorBrush x:Key="KkSurfaceHover" Color="#FFEDEADC" />
@@ -123,7 +137,10 @@
                     <SolidColorBrush x:Key="KkGoldSoft" Color="#26D9A21E" />
                     <SolidColorBrush x:Key="KkWood" Color="#FF8A5A35" />
                     <SolidColorBrush x:Key="KkWarning" Color="#FFB36A00" />
-                    <SolidColorBrush x:Key="KkOnWarning" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="KkUpdate" Color="#FFF7C04E" />
+                    <SolidColorBrush x:Key="KkOnUpdate" Color="#FF3A2805" />
+                    <!-- a warmer orange-gold, so the glow stays visible on the bright sky -->
+                    <SolidColorBrush x:Key="KkUpdateGlow" Color="#FFFF9F1C" />
                     <SolidColorBrush x:Key="KkWarningSoft" Color="#1FE08A00" />
                     <SolidColorBrush x:Key="KkError" Color="#FFC62F38" />
                     <SolidColorBrush x:Key="KkErrorSoft" Color="#1AC62F38" />
@@ -490,7 +507,25 @@
         <Style Selector="Border.chip.muted PathIcon">
             <Setter Property="Foreground" Value="{DynamicResource KkTextSecondary}" />
         </Style>
-        <!-- Version badge next to the title in the header -->
+        <!-- Title and subtitle of the main window's header (over the scenery, or on the plain green band) -->
+        <Style Selector="TextBlock.headertitle">
+            <Setter Property="Foreground" Value="{DynamicResource KkHeaderText}" />
+        </Style>
+        <Style Selector="TextBlock.headersub">
+            <Setter Property="Foreground" Value="{DynamicResource KkHeaderSubText}" />
+        </Style>
+        <Style Selector="Grid.header.plain TextBlock.headertitle">
+            <Setter Property="Foreground" Value="{DynamicResource KkPlainHeaderText}" />
+        </Style>
+        <Style Selector="Grid.header.plain TextBlock.headersub">
+            <Setter Property="Foreground" Value="{DynamicResource KkPlainHeaderSubText}" />
+        </Style>
+
+        <!-- The app symbol inside the app (header, empty list, About): a soft shadow -->
+        <Style Selector="Image.appicon">
+            <Setter Property="Effect" Value="drop-shadow(0 1 6 #73000000)" />
+        </Style>
+
         <!-- Version badge in the header: a small button that opens the About window -->
         <Style Selector="Button.version">
             <Setter Property="CornerRadius" Value="8" />
@@ -507,21 +542,6 @@
             <Setter Property="Background" Value="{DynamicResource KkHeaderButtonHover}" />
             <Setter Property="BorderBrush" Value="{DynamicResource KkHeaderButtonBorder}" />
         </Style>
-        <!-- A new version is available: gold badge with an update symbol -->
-        <Style Selector="Button.version.update /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource KkWarning}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource KkWarning}" />
-        </Style>
-        <Style Selector="Button.version.update:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource KkWarning}" />
-            <Setter Property="BorderBrush" Value="#99FFFFFF" />
-        </Style>
-        <Style Selector="Button.version.update TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource KkOnWarning}" />
-        </Style>
-        <Style Selector="Button.version.update PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource KkOnWarning}" />
-        </Style>
         <Style Selector="Button.version PathIcon">
             <Setter Property="Width" Value="12" />
             <Setter Property="Height" Value="12" />
@@ -530,6 +550,54 @@
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource KkHeaderText}" />
+        </Style>
+        <!-- Plain header (forest scenery off): light badge on the forest green -->
+        <Style Selector="Grid.header.plain Button.version /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkPlainHeaderButton}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkPlainHeaderButtonBorder}" />
+        </Style>
+        <Style Selector="Grid.header.plain Button.version:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkPlainHeaderButtonHover}" />
+        </Style>
+        <Style Selector="Grid.header.plain Button.version TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource KkPlainHeaderText}" />
+        </Style>
+
+        <!-- A new version is available: gold badge with an update symbol -->
+        <Style Selector="Button.version.update /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkUpdate}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkUpdate}" />
+        </Style>
+        <!-- ... and a glow around it, like the halo of the moon and the fairy lights: a blurred copy of the badge's
+             shape (same rounded corners), a little larger, that slowly breathes. -->
+        <Style Selector="Border.updateglow">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource KkUpdateGlow}" />
+            <Setter Property="Effect" Value="blur(6)" />
+            <Setter Property="RenderTransform" Value="scale(1.04, 1.15)" />
+        </Style>
+        <!-- the breathing only runs while an update is shown, so the app stays idle otherwise -->
+        <Style Selector="Border.updateglow.active">
+            <Style.Animations>
+                <Animation Duration="0:0:2.4" IterationCount="INFINITE" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.25" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="0.75" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="Button.version.update:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkUpdate}" />
+            <Setter Property="BorderBrush" Value="#99FFFFFF" />
+        </Style>
+        <Style Selector="Button.version.update TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource KkOnUpdate}" />
+        </Style>
+        <Style Selector="Button.version.update PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource KkOnUpdate}" />
         </Style>
         <Style Selector="Border.chip.danger">
             <Setter Property="Background" Value="{DynamicResource KkErrorSoft}" />
@@ -893,6 +961,15 @@
         <Style Selector="Button.onheader:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource KkHeaderButtonHover}" />
             <Setter Property="Foreground" Value="{DynamicResource KkHeaderText}" />
+        </Style>
+        <Style Selector="Grid.header.plain Button.onheader /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkPlainHeaderButton}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KkPlainHeaderButtonBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource KkPlainHeaderText}" />
+        </Style>
+        <Style Selector="Grid.header.plain Button.onheader:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource KkPlainHeaderButtonHover}" />
+            <Setter Property="Foreground" Value="{DynamicResource KkPlainHeaderText}" />
         </Style>
 
         <!-- Expand toggle (chevron rotates when open) -->

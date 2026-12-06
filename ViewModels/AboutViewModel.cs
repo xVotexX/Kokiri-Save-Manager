@@ -87,17 +87,17 @@ public partial class AboutViewModel : ViewModelBase
     // ---- Update status (panel at the top) ----
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusDetail), nameof(IsUpToDate), nameof(IsUpdateAvailable),
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusDetail), nameof(HasStatusDetail), nameof(HasDownload), nameof(IsUpToDate), nameof(IsUpdateAvailable),
         nameof(IsNeutral), nameof(IsFailed), nameof(ChangelogHint))]
     public partial UpdateState State { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusDetail), nameof(IsNeutral), nameof(IsUpToDate), nameof(IsUpdateAvailable), nameof(IsFailed))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusDetail), nameof(HasStatusDetail), nameof(HasDownload), nameof(IsNeutral), nameof(IsUpToDate), nameof(IsUpdateAvailable), nameof(IsFailed))]
     [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
     public partial bool IsChecking { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusDetail), nameof(HasDownload))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusDetail), nameof(HasStatusDetail), nameof(HasDownload))]
     public partial ReleaseInfo? Latest { get; set; }
 
     private string? _error;
@@ -113,18 +113,20 @@ public partial class AboutViewModel : ViewModelBase
 
     public string StatusDetail => IsChecking ? "Looking for new releases …" : State switch
     {
-        UpdateState.UpToDate => $"{VersionText} is the newest version.",
-        UpdateState.UpdateAvailable => $"You are using {VersionText}.",
+        UpdateState.UpToDate => "You have the newest version.",
         UpdateState.NoReleases => "Updates are found here once the first release is out.",
         UpdateState.Failed => _error ?? "",
-        _ => $"You are using {VersionText}.",
+        _ => "", // the version number is already shown in the header
     };
+
+    public bool HasStatusDetail => StatusDetail.Length > 0;
 
     public bool IsUpToDate => !IsChecking && State == UpdateState.UpToDate;
     public bool IsUpdateAvailable => !IsChecking && State == UpdateState.UpdateAvailable;
     public bool IsFailed => !IsChecking && State == UpdateState.Failed;
     public bool IsNeutral => IsChecking || State is UpdateState.NotChecked or UpdateState.NoReleases;
-    public bool HasDownload => Latest?.Url is not null;
+    /// <summary>A new version can be downloaded: the check button turns into "Download".</summary>
+    public bool HasDownload => IsUpdateAvailable && Latest?.Url is not null;
 
     private bool CanCheckForUpdates() => _updates.IsSetUp && !IsChecking;
 

@@ -39,6 +39,7 @@ public sealed class BackupService(ConfigStore config, SaveFileLocator locator)
         public const string BeforeRestore = "pre-restore";
         public const string NewInstance = "new-instance";
         public const string BeforeClear = "pre-clear";
+        public const string NewSave = "new-save";
 
         /// <summary>Display text of a reason, e.g. "Before transfer".</summary>
         public static string Describe(string reason) => reason switch
@@ -47,6 +48,7 @@ public sealed class BackupService(ConfigStore config, SaveFileLocator locator)
             BeforeRestore => "Before loading a backup",
             NewInstance => "New instance",
             BeforeClear => "Before clearing a slot",
+            NewSave => "New save (automatic)",
             _ => "Manual",
         };
     }

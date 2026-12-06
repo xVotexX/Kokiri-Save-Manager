@@ -12,28 +12,33 @@
 
     <DockPanel>
         <!-- ===== Header: forest at day (light theme) or night (dark theme) – or a plain, lower band (setting) ===== -->
-        <Grid DockPanel.Dock="Top" Height="{Binding Display.HeaderHeight}" ClipToBounds="True">
+        <Grid DockPanel.Dock="Top" Classes="header" Classes.plain="{Binding !Display.ShowHeaderScenery}"
+              Height="{Binding Display.HeaderHeight}" ClipToBounds="True">
             <controls:ForestHeader IsVisible="{Binding Display.ShowHeaderScenery}" />
             <Border Background="{DynamicResource KkHeaderPlainBackground}" IsVisible="{Binding !Display.ShowHeaderScenery}"
                     BorderBrush="{DynamicResource KkBorder}" BorderThickness="0,0,0,1" />
 
             <Grid ColumnDefinitions="Auto,*,Auto" Margin="24,18,24,0" VerticalAlignment="Top">
-                <Image Source="/Assets/app-icon.png" Width="62" Height="62" Margin="0,0,16,0"
-                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <Image Classes="appicon" RenderOptions.BitmapInterpolationMode="HighQuality" Source="/Assets/app-icon.png" Width="62" Height="62" Margin="0,0,16,0" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <TextBlock Text="Kokiri Save Manager" Classes="h1" Foreground="{DynamicResource KkHeaderText}" />
-                        <!-- the version badge opens the About window -->
-                        <Button Classes="version" Classes.update="{Binding IsUpdateAvailable}" VerticalAlignment="Center" Margin="0,3,0,0"
-                                Command="{Binding ShowAboutCommand}" ToolTip.Tip="{Binding VersionTooltip}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <PathIcon Data="{StaticResource IconUpdate}" IsVisible="{Binding IsUpdateAvailable}" VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding VersionText}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
+                        <TextBlock Text="Kokiri Save Manager" Classes="h1 headertitle" />
+                        <!-- the version badge opens the About window; with an update it glows (a blurred copy of its shape
+                             behind it – outside the button, so nothing cuts the glow off) -->
+                        <Panel VerticalAlignment="Center" Margin="0,3,0,0">
+                            <Border Classes="updateglow" Classes.active="{Binding IsUpdateAvailable}" IsVisible="{Binding IsUpdateAvailable}"
+                                    IsHitTestVisible="False" />
+                            <Button Classes="version" Classes.update="{Binding IsUpdateAvailable}"
+                                    Command="{Binding ShowAboutCommand}" ToolTip.Tip="{Binding VersionTooltip}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <PathIcon Data="{StaticResource IconUpdate}" IsVisible="{Binding IsUpdateAvailable}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding VersionText}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Panel>
                     </StackPanel>
                     <TextBlock Text="Back up and move your Ocarina of Time Remake saves between emulators and recomps"
-                               Foreground="{DynamicResource KkHeaderSubText}" TextTrimming="CharacterEllipsis" />
+                               Classes="headersub" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Button Grid.Column="2" Classes="onheader icon" Command="{Binding CycleThemeCommand}" VerticalAlignment="Center">
                     <Grid>
@@ -320,8 +325,7 @@
             <Border Classes="card" IsVisible="{Binding !HasInstances}" HorizontalAlignment="Center" VerticalAlignment="Center"
                     Padding="40,32" MaxWidth="520">
                 <StackPanel Spacing="10">
-                    <Image Source="/Assets/app-icon.png" Width="88" Height="88" HorizontalAlignment="Center"
-                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    <Image Classes="appicon" RenderOptions.BitmapInterpolationMode="HighQuality" Source="/Assets/app-icon.png" Width="88" Height="88" HorizontalAlignment="Center" />
                     <TextBlock Text="The forest is still quiet" Classes="h2" HorizontalAlignment="Center" Margin="0,6,0,0" />
                     <TextBlock Text="Add an instance by choosing the folder of an emulator or recomp. Its save slots will show up here."
                                Classes="secondary" TextWrapping="Wrap" TextAlignment="Center" />

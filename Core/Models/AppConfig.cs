@@ -30,6 +30,9 @@ public sealed class AppConfig
     /// <summary>In the compact view: show a small screenshot in each card.</summary>
     public bool ShowPreviews { get; set; } = true;
 
+    /// <summary>Back up a slot when the game saved it: "Off", "AutoSaves", "ManualSaves" (default) or "All".</summary>
+    public string AutoBackupNewSaves { get; set; } = "ManualSaves";
+
     /// <summary>Automatic backup check at every start: "Off", "Newest" (newest backup of each instance) or "All" (default).</summary>
     public string BackupCheck { get; set; } = "All";
 
@@ -51,6 +54,15 @@ public sealed class SlotViewSettings
 
     /// <summary>"BySlot", "NewestFirst" or "OldestFirst".</summary>
     public string Sort { get; set; } = "BySlot";
+}
+
+/// <summary>Which new saves are backed up automatically.</summary>
+public enum NewSaveBackupMode
+{
+    Off,
+    AutoSaves,
+    ManualSaves,
+    All,
 }
 
 public enum BackupCheckMode
