@@ -14,7 +14,9 @@ your progress: every change is backed up first, verified with checksums and roll
 <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img src="https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 10"></a>
 <a href="https://avaloniaui.net"><img src="https://img.shields.io/badge/Avalonia-8B44AC?style=for-the-badge&logo=avaloniaui&logoColor=white" alt="Avalonia"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3DA639?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="MIT License"></a>
+#
 
+<img src="screenshot/Screenshot.png" alt="Screenshot" width="600">
 </div>
 
 ## Features
